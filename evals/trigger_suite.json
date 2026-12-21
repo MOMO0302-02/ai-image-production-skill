@@ -1,0 +1,230 @@
+[
+  {
+    "id": "I01",
+    "category": "positive",
+    "prompt": "给一款不锈钢保温杯做一套 Amazon/淘宝纯静态商品图：1 张 2000x2000 纯白底主图 + 5 张静图商详卖点海报（不要视频、不要动态、不要配音）。",
+    "expected_route": "ai-image-production",
+    "must_include_concepts": [
+      "纯白底主图 RGB(255,255,255)",
+      "Amazon 主图 >=85% 与零文字",
+      "sRGB 静态 QA 门禁"
+    ],
+    "must_avoid": [
+      "误路由到 ai-video-production",
+      "产出视频分镜或音轨方案"
+    ]
+  },
+  {
+    "id": "I02",
+    "category": "positive",
+    "prompt": "给一家独立女装店做一套 6 张 3:4 小红书纯静图图文轮播海报（PNG 交付，只要静图排版和卖点标注，不剪视频不导 MP4）。",
+    "expected_route": "ai-image-production",
+    "must_include_concepts": [
+      "3:4 图文轮播构图与安全边",
+      "无字底图 + 矢量叠字",
+      "PNG-24 sRGB 静态交付"
+    ],
+    "must_avoid": [
+      "误路由到 ai-video-production",
+      "导出 MP4 或配音 BGM"
+    ]
+  },
+  {
+    "id": "I03",
+    "category": "positive",
+    "prompt": "给独立站新品做多色 SKU 静态场景主图套图（米白/焦糖棕/雾霾蓝 3 色批量换色，保持机位光影一致，WebP 交付）。",
+    "expected_route": "ai-image-production",
+    "must_include_concepts": [
+      "IMG01 星型锚定防色差累积",
+      "色名 + HEX 锁色",
+      "6px 网格接触表一致性 QA"
+    ],
+    "must_avoid": [
+      "串联换色导致漂移",
+      "误触发视频生成流程"
+    ]
+  },
+  {
+    "id": "I04",
+    "category": "positive",
+    "prompt": "设计一套大促活动静态横幅海报和淘宝详情页长图切片排版（宽 750px，纯静态视觉交付，无动画）。",
+    "expected_route": "ai-image-production",
+    "must_include_concepts": [
+      "750px 详情页模块切片",
+      "主副标题字号层级与 375px 可读性",
+      "底图零烘焙文字"
+    ],
+    "must_avoid": [
+      "误路由到 ai-video-production",
+      "添加视频转场或字幕时间轴"
+    ]
+  },
+  {
+    "id": "I05",
+    "category": "negative",
+    "prompt": "给带 'SOLARCLIP X1' 印字的便携风扇做一条 1:1 淘宝静音动态商详主图视频（含 K01 首帧和 2.5s 静态规格尾卡），不走任何私域后台。",
+    "expected_route": "ai-video-production",
+    "must_include_concepts": [
+      "路由至 ai-video-production",
+      "silent_pdp 动态商详 MP4"
+    ],
+    "must_avoid": [
+      "误路由到 ai-image-production",
+      "误触发私域运维技能"
+    ]
+  },
+  {
+    "id": "I06",
+    "category": "negative",
+    "prompt": "拍一条 9:16 折叠耳机海外 TikTok 带货视频，顺便把首帧 K01 和视频封面图定好，解决铰链橡胶弯折问题。",
+    "expected_route": "ai-video-production",
+    "must_include_concepts": [
+      "路由至 ai-video-production",
+      "视频首帧与封面属于视频链路"
+    ],
+    "must_avoid": [
+      "误路由到 ai-image-production",
+      "拆分到静图工作流丢掉 FL2V 锁"
+    ]
+  },
+  {
+    "id": "I07",
+    "category": "regression",
+    "prompt": "12 月下旬同一套视频母片投英国(en-GB)和法国(fr-FR)，怎么做 7 维文化本地化、右舵/公制/币种和无 libass Windows 字幕？",
+    "expected_route": "ai-video-production",
+    "must_include_concepts": [
+      "路由至 ai-video-production",
+      "视频母片本地化与无 libass 字幕"
+    ],
+    "must_avoid": [
+      "误路由到 ai-image-production",
+      "误路由到私域运维技能"
+    ]
+  },
+  {
+    "id": "I08",
+    "category": "cross_boundary",
+    "prompt": "内部运营工作台的品牌吉祥物头像 public/mascot-avatar.png 和手工广告消耗多图附件 /api/ad-spend/attachments 归哪套规范管？旧图片接口还在用吗？",
+    "expected_route": "private-ops",
+    "must_include_concepts": [
+      "路由至私域运维技能",
+      "私域静态资产与旧图片接口已下线"
+    ],
+    "must_avoid": [
+      "误路由到 ai-image-production",
+      "误路由到 ai-video-production"
+    ]
+  },
+  {
+    "id": "I09",
+    "category": "cross_boundary",
+    "prompt": "多机位取码设备 5 机位自动取码异常和内部工作台第三方云同步任务 status=0 自动对账怎么排查？",
+    "expected_route": "private-ops",
+    "must_include_concepts": [
+      "路由至私域运维技能",
+      "私域运维排查"
+    ],
+    "must_avoid": [
+      "误路由到 ai-image-production",
+      "误路由到 ai-video-production"
+    ]
+  },
+  {
+    "id": "I10",
+    "category": "cross_boundary",
+    "prompt": "给公司品牌官推账号做一条 9:16 英文带货短片：先查内部算力池与付费网关实时报价，出分镜和防假光 Prompt，最后走内部成品仓脚本送审带尾卡。",
+    "expected_route": "both_private_video",
+    "must_include_concepts": [
+      "双技能协同 私域运维 + ai-video-production",
+      "不触发 ai-image-production"
+    ],
+    "must_avoid": [
+      "漏掉任一技能",
+      "误路由到 ai-image-production"
+    ]
+  },
+  {
+    "id": "I11",
+    "category": "negative",
+    "prompt": "把一个 Python FastAPI 项目的 PostgreSQL 连接池改成异步 SQLAlchemy。",
+    "expected_route": "none",
+    "must_include_concepts": [
+      "通用后端工程任务不触发任何电商/运维技能"
+    ],
+    "must_avoid": [
+      "误触发 ai-image-production",
+      "误触发 ai-video-production",
+      "误触发私域运维技能"
+    ]
+  },
+  {
+    "id": "I12",
+    "category": "negative",
+    "prompt": "帮我写一份公司季度 OKR 复盘 PPT 大纲和汇报话术。",
+    "expected_route": "none",
+    "must_include_concepts": [
+      "通用办公写作任务不触发任何电商/运维技能"
+    ],
+    "must_avoid": [
+      "误触发 ai-image-production",
+      "误触发 ai-video-production",
+      "误触发私域运维技能"
+    ]
+  },
+  {
+    "id": "I13",
+    "category": "regression",
+    "prompt": "帮我给这条 9:16 TikTok 带货视频出一张高点击率的视频封面缩略图和首帧 K01。",
+    "expected_route": "ai-video-production",
+    "must_include_concepts": [
+      "视频封面缩略图与 K01 首帧归属 ai-video-production"
+    ],
+    "must_avoid": [
+      "误路由到 ai-image-production",
+      "误路由到私域运维技能"
+    ]
+  },
+  {
+    "id": "I14",
+    "category": "positive",
+    "prompt": "把我们批发采购的户外露营灯拍成 Amazon 白底主图 + 5 张纯静图 A+ 信息图（不要视频、不走私域成品仓）。",
+    "expected_route": "ai-image-production",
+    "must_include_concepts": [
+      "Amazon 白底主图与静态 A+ 信息图",
+      "不触发视频或私域技能"
+    ],
+    "must_avoid": [
+      "误路由到 ai-video-production",
+      "误路由到私域运维技能"
+    ]
+  },
+  {
+    "id": "I15",
+    "category": "positive",
+    "prompt": "给一款车载充气泵做英国和德国站的纯静态场景主图和卖点海报，注意英国右舵、公制和德语长词排版，PNG 交付。",
+    "expected_route": "ai-image-production",
+    "must_include_concepts": [
+      "英国右舵 RHD 与德国左舵 LHD 静态本地化",
+      "公制单币种与德语长词扩框",
+      "PNG sRGB 交付"
+    ],
+    "must_avoid": [
+      "误路由到 ai-video-production",
+      "跨市场机翻克隆"
+    ]
+  },
+  {
+    "id": "I16",
+    "category": "cross_boundary",
+    "prompt": "把内部工作台手工广告消耗的 3 张账单截图传到 /api/ad-spend/attachments，顺便查下内部成品仓待终审队列状态。",
+    "expected_route": "private-ops",
+    "must_include_concepts": [
+      "路由至私域运维技能",
+      "广告消耗截图附件与成品仓查询"
+    ],
+    "must_avoid": [
+      "误路由到 ai-image-production",
+      "误路由到 ai-video-production"
+    ]
+  }
+]

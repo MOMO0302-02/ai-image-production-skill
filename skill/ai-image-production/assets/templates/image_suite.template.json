@@ -1,0 +1,129 @@
+{
+  "schema_version": "1.1",
+  "suite_id": "AMZ_THERMOGIP_S2_US",
+  "platform": "amazon_us",
+  "deliverable_format": "jpg",
+  "color_space": "sRGB",
+  "market_context": {
+    "target_country": "US",
+    "language_locale": "en-US",
+    "currency": "USD",
+    "unit_system": "imperial",
+    "holiday_window": "evergreen",
+    "ad_disclosure_tag": ""
+  },
+  "benchmark_notes": {
+    "pre_gen_checked": false,
+    "source_urls": [],
+    "review_objections_addressed": [
+      "Does the lid leak inside a backpack?",
+      "Does the printed logo peel after washing?"
+    ],
+    "cold_sku_swap_candidate": false
+  },
+  "product_refs": [
+    {
+      "item_id": "SKU-S2-BLK",
+      "color_name": "matte charcoal black",
+      "hex_color": "#26282B",
+      "min_short_edge_px": 1000,
+      "watermark_free": true,
+      "visual_lock_anchors": [
+        "cylindrical insulated stainless steel bottle with matte charcoal powder coating",
+        "printed white wordmark 'THERMOGIP S2' centered on front wall",
+        "single hinged loop carry cap with silicone gasket seam"
+      ]
+    }
+  ],
+  "capability_bindings": {
+    "image.realism_reflock": [
+      "primary_provider:image_reflock_default"
+    ],
+    "image.dense_text": [
+      "primary_provider:image_dense_text_default"
+    ],
+    "image.brand_commercial": [
+      "primary_provider:image_commercial_default"
+    ]
+  },
+  "shots": [
+    {
+      "id": "IMG01",
+      "role": "white_bg_main",
+      "capability": "image.brand_commercial",
+      "aspect_ratio": "1:1",
+      "width": 2000,
+      "height": 2000,
+      "refs": [
+        "refs/SKU-S2-BLK_front.png"
+      ],
+      "prompt": "Commercial e-commerce product photo of the matte charcoal black insulated bottle with crisp printed 'THERMOGIP S2' logo centered on the front, standing upright on a seamless pure white RGB(255,255,255) background, occupying 85 percent of frame height, controlled neutral 5400K key light from upper left and gentle rim reflection defining brushed steel edge, soft natural grounded contact shadow directly beneath base, clean sharp product optics, zero overlaid badges or props.",
+      "text_overlays": [],
+      "est_cost": 0.05
+    },
+    {
+      "id": "IMG02",
+      "role": "scene_hero",
+      "capability": "image.realism_reflock",
+      "aspect_ratio": "1:1",
+      "width": 2000,
+      "height": 2000,
+      "refs": [
+        "@shot:IMG01",
+        "refs/SKU-S2-BLK_front.png"
+      ],
+      "prompt": "Everyday candid desktop photo of the matte charcoal black 'THERMOGIP S2' insulated bottle placed on a light oak office desk beside a closed grey notebook, leaving clean uncluttered wall negative space on the left third for external typography, natural 5500K side window daylight, strong dark contact shadow directly under base, soft ambient occlusion around cap seam, subtle wood bounce along lower metal edge, authentic natural depth of field, blank text-free surface ready for overlay.",
+      "text_overlays": [
+        {
+          "id": "OV01",
+          "layer": "code_overlay",
+          "role": "headline",
+          "text": "Double-Wall Vacuum Insulation",
+          "claim_evidence": "spec_sheet_p1",
+          "safe_margin_pct": 8,
+          "max_width_px": 1600,
+          "auto_wrap": true
+        }
+      ],
+      "est_cost": 0.05
+    },
+    {
+      "id": "IMG03",
+      "role": "pdp_callout",
+      "capability": "image.dense_text",
+      "aspect_ratio": "1:1",
+      "width": 2000,
+      "height": 2000,
+      "refs": [
+        "@shot:IMG01"
+      ],
+      "prompt": "Clean overhead tabletop detail photo showing the matte charcoal black 'THERMOGIP S2' bottle next to its open hinged loop cap showing the grey silicone sealing ring on a neutral light grey stone slab, balanced 5400K diffused lighting, crisp contact shadows beneath both parts, open clean negative space on the right half reserved for external callout icons and text, completely blank overlay area.",
+      "text_overlays": [
+        {
+          "id": "OV02",
+          "layer": "code_overlay",
+          "role": "feature_callout",
+          "text": "Removable Silicone Seal Ring",
+          "claim_evidence": "physical_photo_ref",
+          "safe_margin_pct": 8,
+          "max_width_px": 1400,
+          "auto_wrap": true
+        }
+      ],
+      "est_cost": 0.05
+    }
+  ],
+  "budget_summary": {
+    "image_est": 0.15,
+    "total_est": 0.15,
+    "cap_limit": 0.18,
+    "require_user_approval_before_paid_run": true
+  },
+  "qa_checklist": {
+    "white_bg_pure_255": false,
+    "logo_2x_verified": false,
+    "srgb_verified": false,
+    "no_baked_text_in_base": false,
+    "multi_sku_consistent": false
+  }
+}

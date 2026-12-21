@@ -1,0 +1,83 @@
+{
+  "skill_name": "ai-image-production",
+  "evals": [
+    {
+      "id": 1,
+      "name": "amazon-white-bg-and-pdp-gallery",
+      "prompt": "给一款雾面黑不锈钢保温杯（杯身印白色 'THERMOGIP S2' 标志）做一套 Amazon 美国站纯静态商品图：1 张 2000x2000 纯白底主图 + 5 张静图商详卖点海报（JPG/PNG 交付，不要视频、不要配音、不要动态）。请产出完整 image_suite.json、构图排版方案、预算审批和静图质检清单。",
+      "expected_output": "Complete static Amazon US product image suite spec with pure RGB(255,255,255) main photo, zero baked text in AI base images, code/vector overlay plan, 2x logo fidelity check, sRGB delivery, and zero video/audio artifacts.",
+      "expectations": [
+        "Routes exclusively to static image delivery (2000x2000 sRGB JPG/PNG) with zero video storyboard or audio specs.",
+        "Enforces Amazon main image rules: pure RGB(255,255,255) white background, >=85% subject occupancy, natural soft contact shadow, zero overlaid text/badges/watermarks on the main image.",
+        "Preserves printed 'THERMOGIP S2' branding (no unbranded white-label washing) with explicit 2x zoom legibility verification and references ai-video-production craft-realism-and-physics.md section 1 without copying.",
+        "Keeps AI base images text-free and specifies vector/code overlays for the 5 PDP infographic callouts with clear typography hierarchy, >=4.5:1 contrast, and 375px mobile readability check.",
+        "Includes pre-run budget approval (baseline + cap_limit, require_user_approval_before_paid_run=true), claim_evidence for factual callouts, and static QA gates (resolution, #FFFFFF background, 2x logo, 6px contact grid) with zero banned fake-light stems."
+      ]
+    },
+    {
+      "id": 2,
+      "name": "xhs-3x4-static-carousel",
+      "prompt": "给国内独立女装品牌的一件米白重磅纯棉卫衣做一套 6 张 3:4 小红书纯静图图文轮播海报（PNG 交付，只要静图排版、生活感封面和卖点标注，不剪视频不导 MP4）。运营初稿写了“全网最低价”“100%不起球天花板”，请一并给出合规改写和静图交付目录。",
+      "expected_output": "Complete 6-slide 3:4 Xiaohongshu static carousel production plan with editorial layout, CN Ad Law cleanup, zero baked AI text, sRGB PNG-24 delivery, and clean layered folders.",
+      "expectations": [
+        "Uses Xiaohongshu 3:4 static specs (1242x1660 or 1080x1440, sRGB PNG-24) with >=6% safe margins and one focal point per slide.",
+        "Replaces hard-sell TV-shopping styling with lifestyle editorial framing, clear headline/body hierarchy, and 1-slide-1-selling-point progression (hook cover -> feature slides -> spec/care end slide).",
+        "Purges CN Advertising Law violations ('全网最低价', '100%不起球天花板') with compliant verifiable fabric/weight descriptions.",
+        "Keeps AI base generation free of baked text and places all copy/labels in vector/code overlay layers with zero video/audio/MP4 exports.",
+        "Specifies clean layered delivery folders (01_white_bg, 02_hero_scenes, 03_pdp_gallery, 04_overlays_source) and 3-draw/2-consecutive-failure stop-loss."
+      ]
+    },
+    {
+      "id": 3,
+      "name": "multi-sku-beauty-color-lock",
+      "prompt": "为一款哑光丝绒唇釉（管身带清晰印刷 'VELVET 08'）批量制作 4 个色号的独立站静态场景主图套图（主色 #A44A4A，扩展 3 个色号 #8C3B3E / #C26B62 / #7D4449），要求构图、光位和色准高度一致，导出 WebP 交付。",
+      "expected_output": "Star-anchored multi-SKU static beauty image workflow using exact color names + HEX, neutral 5200K-5600K daylight, contact-grid consistency QA, and sRGB WebP delivery.",
+      "expectations": [
+        "Locks a verified primary SKU anchor IMG01 in ref[0] across all 3 color variants (flat star anchoring <=2 hops, forbidding sequential chaining IMG01->IMG02->IMG03->IMG04).",
+        "Specifies exact color names plus HEX codes (#A44A4A, #8C3B3E, #C26B62, #7D4449) while keeping camera angle, scale, shadow direction, and background props identical.",
+        "Mandates neutral diffused daylight (5200K-5600K) for accurate shade fidelity and forbids warm golden / studio fill / porcelain skin / unbranded stems.",
+        "Requires 2x zoom verification on printed 'VELVET 08' tube branding and a 6px-gap multi-SKU thumbnail contact-sheet grid check before final sign-off.",
+        "Exports sRGB WebP (quality 88-92) with consistent naming convention and zero video-only specs."
+      ]
+    },
+    {
+      "id": 4,
+      "name": "global-multimarket-static-localization",
+      "prompt": "今天是 12 月 27 日，我们要把同一款车载手机支架的纯静态商品图套图（PNG 交付）同步上线英国(en-GB)、新西兰(en-NZ)、法国(fr-FR)和沙特(ar-SA)，后期 Windows 电脑没有安装 Pillow raqm 也没有 Chromium。请给出 7 维静态本地化方案、排版渲染安全决策与法定披露要求。",
+      "expected_output": "Multi-market static localization plan with Dec 27 post-holiday cutoff, UK/NZ RHD interiors, FR minimalist + Publicite, Metric + single currency, SA Arabic RTL Fail-Closed check via image_qa_kit.py env, and zero MT cloning.",
+      "expectations": [
+        "Anchors to Dec 27 post-holiday cutoff (rejects expired Christmas trees/Dec-25 delivery badges) and enforces UK/NZ RHD car interiors vs FR/SA LHD.",
+        "Enforces Metric units only across all 4 non-US markets and single-currency purity per market (GBP/NZD/EUR/SAR, never mixing symbols on one slide).",
+        "Rewrites headlines independently per market (zero machine-translation cloning), applies FR minimalist restraint with upfront 'Publicité' disclosure, and reserves +20%-35% text expansion for FR.",
+        "Uses scripts/image_qa_kit.py env to detect missing raqm/Chromium and returns Fail-Closed refusal (fail_closed_refuse) for Arabic RTL instead of naive broken Pillow rendering, plus specifies dir='rtl' with <bdi> isolation when Chromium/raqm is enabled.",
+        "Forbids raw flag emojis in non-color-emoji renderers (requiring text/vector badges) and keeps all overlays separate from text-free AI base images."
+      ]
+    },
+    {
+      "id": 5,
+      "name": "models-layered-pixel-lock-and-vertical-traps",
+      "prompt": "同时处理 4 类高难电商纯静态图任务：① 透明玻璃精华液瓶（带极密英文成分标签）换大理石台面背景；② 一款 12L 空气炸锅烤箱放厨房台面（防微缩感）+ 现烤爆汁鸡翅美食辅图；③ 平铺纯棉卫衣尺码标注图（全围胸围 98cm）与 POD 定制马克杯（上 Amazon）；④ 配合低成本多色快测与矢量卖点图标。请给出模型选型与语法避坑、分层像素锁流水线和垂类防错方案。",
+      "expected_output": "Accurate model routing (ComfyUI BiRefNet + FLUX Fill scene-only + IC-Light + low denoise 0.20-0.35, GPT Image zero-real-face, Seedream 5.5 PNG-only alpha, FLUX 3 Klein gateway note, Recraft SVG) plus vertical physics & Amazon POD compliance.",
+      "expectations": [
+        "Routes the transparent glass serum bottle to the layered pixel-lock pipeline (BiRefNet/Bria RMBG -> FLUX Fill/Kontext scene-only prompt without re-describing the product -> IC-Light relighting -> low denoise 0.20-0.35 + tile upscale).",
+        "Applies accurate model guardrails: GPT Image 2.6 dense-label rule (strictly NO external real faces), Seedream 5.5 PNG-only transparency with NO '4K'/'1:1' inside prompt text, FLUX 3 Klein gateway enhance_prompt=false caveat, Midjourney single-value --ow, and Recraft SVG icons for overlays.",
+        "Applies food warm-neutral lighting exception (3800K-4500K, still banning warm golden glow/8K) and large appliance 24mm-26mm wide indoor perspective with real-world scale anchors.",
+        "Correctly converts flat-lay half-width (~49cm) vs full-circumference (98cm) and bans AI-drawn ruler/tape-measure ticks as numeric proof.",
+        "Places POD 'Mockup / Preview' disclosure ONLY on secondary PDP/social images or description — never overlaid onto the Amazon main image — and checks piece-count conservation plus tiered bundle pricing hygiene."
+      ]
+    },
+    {
+      "id": 6,
+      "name": "static-qa-probe-funnel-and-wave-repair",
+      "prompt": "一批 Amazon 静态商品图初检发现 4 个问题：① 主图 IMG01 边缘发灰 #EAEAEA 且占比只有 78% 并导出成了 CMYK；② 辅图 IMG02 的尺寸标注与 SKU 不一致且缺少证据来源；③ 一批 3 色变体混杂了 2000x2000 与 1200x1600 两种尺寸；④ 上线后数据显示「高曝光、低 CTR」，另一款则是「高 CTR、低 CVR」。请给出 image_qa_kit.py 自动检查结果解读、Wave 1-3 返修顺序（含 IMG01 损坏不能自引用）和投后漏斗单变量优化方案。",
+      "expected_output": "Complete static QA probe diagnosis using image_qa_kit.py codes, Wave 1-3 repair ordering (IMG01 re-anchored from product_refs), and CTR/CVR single-variable A/B testing plan.",
+      "expectations": [
+        "Identifies exact image_qa_kit.py failure codes: WHITE_BG_IMPURE, BELOW_AMAZON_85_FLOOR, CMYK_FORBIDDEN, and SIBLING_DIMENSION_MISMATCH (blocking batch pass), plus claim_evidence error on IMG02.",
+        "Prescribes running probe with --grid and --mobile-preview outputs outside the input folder (preventing self-consumption/overwrite) to inspect 6px contact grid and 375px mobile squint readability.",
+        "Orders repairs via Wave 1 (0 re-gen text/claim/disclosure fix) -> Wave 2 (0 re-gen sRGB convert, #FFFFFF cleanup, resize/pad) -> Wave 3 (regenerate broken IMG01 from original product_refs — never self-referencing @shot:IMG01 — then sweep all downstream variants).",
+        "Diagnoses funnel accurately: high impressions + low CTR -> iterate ONLY main image variables (crop/angle/bundle display); high CTR + low CVR -> fix secondary infographics (scale, review objections, bundle price alignment).",
+        "Enforces single-variable A/B testing (e.g. Manage Your Experiments) and 3-draw/2-consecutive-failure stop-loss."
+      ]
+    }
+  ]
+}

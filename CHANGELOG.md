@@ -1,0 +1,36 @@
+# Changelog
+
+All notable changes to `ai-image-production-skill` are documented in this file.
+
+> **Public Beta (`v0.x-beta`)**: All releases prior to `1.0.0` use the `v0.x-beta` Beta series (`1.0.0` is reserved for GA).
+
+## [0.3.0-beta] - 2026-12-21
+### English
+- **Expanded Evaluation & Sanitized 3-Way Trigger Suite**: Upgraded [evals/evals.json](evals/evals.json) from 3 to **6 scenarios (30 substantive assertions)** covering global localization/RTL Fail-Closed, layered pixel-lock + 8-model routing, vertical traps, and QA probe/funnel repair; expanded [evals/trigger_suite.json](evals/trigger_suite.json) from 12 to **16 tough 3-way boundary cases** (`private-ops` sanitized enum, **16/16 = 100%** blind accuracy, **0%** false-trigger rate).
+- **Hardened `scripts/image_qa_kit.py`**: Fixed same-dir `--grid`/`--mobile-preview` self-consumption and arbitrary input-file overwrite guard (`OUTPUT_OVERWRITES_INPUT`); added stdlib WebP header fallback (`VP8X`/`VP8L`/`VP8 `) and corrupt-image batch isolation; blocked low-alpha semi-transparent gray borders (`RGBA(230,230,230,32)`, `RGBA(120,120,120,6)`) from bypassing `WHITE_BG_IMPURE`; enforced near-white (`<254`) low-contrast warning + occupancy check; enforced strict Amazon `1:1` (`w == h`) and `>=85%` occupancy floor; promoted `SIBLING_DIMENSION_MISMATCH` to batch error; and tightened `FACTUAL_CLAIM_RE` (`99%`, `500ml` with CJK adjacency) for mandatory `claim_evidence`.
+- **Cross-Repo SSOT Validator, Strict Tests & Model Guide Polish**: Fixed [tools/validate_skill.py](tools/validate_skill.py) cross-repo script loading; grew [tools/test_skill.py](tools/test_skill.py) `--strict` to **62/62 passing assertions (0 skipped)**; refined [image-models-guide.md](skill/ai-image-production/references/image-models-guide.md) (`FLUX 3 Klein` gateway `enhance_prompt` caveat & Midjourney single-value `--ow`).
+- **Bilingual Showcase Docs & Automated Release CI**: Added full English/Chinese `README.md` / `README_CN.md`, bilingual `CHANGELOG.md`, and `.github/workflows/release.yml` (deterministic `.zip` + `.skill` prerelease assets).
+
+### 简体中文
+- **评测集扩充与 16 题脱敏路由测试集**：[evals/evals.json](evals/evals.json) 扩至 **6 大场景（30 条断言）**（覆盖全球本地化/RTL Fail-Closed、分层像素锁与 8 大模型选型、垂类陷阱、自动探针与漏斗返修）；[evals/trigger_suite.json](evals/trigger_suite.json) 扩至 **16 题三向边界测试**（全部脱敏为通用 `private-ops` 枚举，盲测 **`16/16 = 100%`**、误触率 **`0%`**）。
+- **`scripts/image_qa_kit.py` 边界全面硬化**：修复同目录预览自吞与任意原图覆盖保护（`OUTPUT_OVERWRITES_INPUT`）；补齐 WebP 头部解析降级与坏图不中断整批；彻底拦截低透明度/半透明灰底绕过 `WHITE_BG_IMPURE`；近白商品（`<254`）同时触发低对比度警告与占比越界错误；Amazon 主图改为严格 `w == h` 正方形与 `>=85%` 硬底线；`SIBLING_DIMENSION_MISMATCH` 升级为批级错误；加固 `FACTUAL_CLAIM_RE` 拦截无 `claim_evidence` 的 `99%`/`容量500ml`。
+- **校验器、严测与模型手册精修**：修复 [tools/validate_skill.py](tools/validate_skill.py) 跨仓加载脚本逻辑；[tools/test_skill.py](tools/test_skill.py) `--strict` 扩充至 **`62/62` 全过（0 跳过）**；完善 [image-models-guide.md](skill/ai-image-production/references/image-models-guide.md) 中 `FLUX 3 Klein` 网关开关差异与 Midjourney 单值 `--ow` 说明。
+- **双语门面与自动发版**：补齐中英文 `README.md` / `README_CN.md`、双语 `CHANGELOG.md` 及 `.github/workflows/release.yml` 自动打包发布工作流。
+
+## [0.2.0-beta] - 2026-12-21
+### English
+- Added [verticals-and-realism.md](skill/ai-image-production/references/verticals-and-realism.md) (6 static verticals, anti-hallucination physics, claim-evidence/trademark/pricing hygiene), [localization-and-benchmark.md](skill/ai-image-production/references/localization-and-benchmark.md) (pre-gen benchmark, 7D static localization incl. NZ RHD, Wave 1–3 repair, CTR/CVR funnel diagnostics & single-variable A/B testing), and [image-models-guide.md](skill/ai-image-production/references/image-models-guide.md) (8 image model families, zero static prices).
+- Integrated community & open-source best practices: Pixel-Lock layered pipeline (`BiRefNet/Bria RMBG → FLUX Fill/Kontext scene-only → IC-Light → denoise 0.20–0.35 + tile upscale`), 6–7 slide CTR/CVR gallery sequence, `~375px` mobile squint check, and 5 high-risk AI `2x` human review zones.
+- Added zero-required-dep [scripts/image_qa_kit.py](skill/ai-image-production/scripts/image_qa_kit.py) (`env | plan | probe | scaffold`), upgraded `image_suite.template.json` to schema `1.1` (`pre_gen_checked: false`, `claim_evidence`, `market_context`, `max_width_px`/`auto_wrap`), and unified `tools/validate_skill.py` on SSOT.
+
+### 简体中文
+- 新增垂类与物理防幻觉手册、产前对标与 7 维静态本地化（含 NZ 右舵、Wave 1–3 返修与 CTR/CVR 漏斗诊断）以及 8 大生图模型家族实战手册（零静态单价）。
+- 融合开源与社区精华：分层像素锁流水线、主图 CTR vs 辅图 CVR 6–7 格图序、`~375px` 手机眯眼测试与 5 大 AI 高危 `2×` 人工复核区。
+- 新增 `scripts/image_qa_kit.py`（`env | plan | probe | scaffold`），升级 `image_suite.template.json` 至 Schema `1.1` 并统一 `validate_skill.py` 为单源校验。
+
+## [0.1.0-beta] - 2026-12-21
+### English
+- Initial scaffold for standalone static e-commerce product image skill (`ai-image-production`): lean `SKILL.md` with explicit 3-way routing boundaries and verbatim section-level shared-rule citations (zero duplication), 3 core references, `image_suite.template.json`, `evals/`, and zero-dep `tools/`.
+
+### 简体中文
+- 建立纯静态电商商品图技能（`ai-image-production`）初始骨架：精简 `SKILL.md` 与明确三方排除边界、按技能名和精确章节引用共用规则、3 份核心参考卡、标准模板、评估集与零依赖校验/测试/打包工具。
