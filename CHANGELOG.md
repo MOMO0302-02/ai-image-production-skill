@@ -4,6 +4,25 @@ All notable changes to `ai-image-production-skill` are documented in this file.
 
 > **Public Beta (`v0.x-beta`)**: All releases prior to `1.0.0` use the `v0.x-beta` Beta series (`1.0.0` is reserved for GA).
 
+## [0.3.2-beta] - 2026-12-22
+### English
+- **Validator Leak Scan (`CODE-09`)**: Extended [tools/validate_skill.py](tools/validate_skill.py) secret, host-path, and `.local-blocklist.txt` scanning to include `evals/` alongside `skill/ai-image-production/`.
+- **`scripts/image_qa_kit.py` QA Engine Upgrade (`CODE-10`)** ([qa-and-delivery.md](skill/ai-image-production/references/qa-and-delivery.md)):
+  - Added zero-subprocess Playwright Chromium binary detection in `env` (`PLAYWRIGHT_BROWSERS_PATH` + OS caches).
+  - Added multi-SKU-safe star-anchor validation (`anchor_approval`, `per_sku_anchors`, anti cross-SKU chaining) and optional `Decimal` minor-unit bundle-price arithmetic verification (`0` decimals for `JPY/KRW/VND/IDR`, `2` otherwise).
+  - Added pure-Python ICC sRGB parser (`NON_SRGB_ICC_PROFILE` error / `MISSING_ICC_PROFILE` warning), format-aware white-bg tolerance (strict `255` on lossless PNG/VP8L vs JPEG-90 tolerance), pure-NumPy 8-connected-component occupancy (blocking 2-dot bbox bypass), social aspect-ratio enforcement (`tiktok_carousel` `9:16`, `xiaohongshu` `3:4`, `ig_carousel` `4:5`/`1:1`), and variable-height Taobao `750/790px` slices (`200–1500px`).
+  - Made `scaffold` carousel-aware with `--force` overwrite guard, and added `verify_delivery()` / `plan --verify-delivery <dir>` 1:1 manifest-to-deliverables reconciliation.
+- **Regression Tests**: Grew `tools/test_skill.py --strict` from `62` to **116/116 passed (0 failed, 0 skipped)**; `validate_skill.py` `0 errors / 0 warnings`.
+
+### 简体中文
+- **校验器脱敏扩展（`CODE-09`）**：[tools/validate_skill.py](tools/validate_skill.py) 将密钥、宿主路径与 `.local-blocklist.txt` 扫描扩展至 `evals/` 目录。
+- **`scripts/image_qa_kit.py` 质检引擎升级（`CODE-10`）**（[qa-and-delivery.md](skill/ai-image-production/references/qa-and-delivery.md)）：
+  - `env` 新增零子进程 Playwright Chromium 真实二进制检测（`PLAYWRIGHT_BROWSERS_PATH` 与默认缓存）。
+  - `plan` 新增多 SKU 星型锚定校验（`anchor_approval`、`per_sku_anchors`、拦跨 SKU 串联）与可选 `Decimal` 最小货币单位组合价算术校验（`JPY/KRW/VND/IDR` 0 位，其余 2 位）。
+  - `probe` 新增纯 Python ICC sRGB 解析（非 sRGB 报错、缺 ICC 仅告警）、格式区分纯白底容差（无损 PNG/VP8L 严控 `255`，有损保留 JPEG-90 容差）、8 连通域主体占比（拦截双角黑点绕过）、社媒画幅强检（`tiktok_carousel` `9:16` / `xiaohongshu` `3:4` / `ig_carousel` `4:5` 或 `1:1`）及淘宝 `750/790px` 变高模块切片（`200–1500px`）。
+  - `scaffold` 支持轮播平台骨架与 `--force` 防覆盖；新增 `verify_delivery()` / `plan --verify-delivery <dir>` 清单-交付文件 1:1 对账。
+- **回归验证**：`tools/test_skill.py --strict` 由 `62` 扩充至 **`116/116` 全过（0 失败 / 0 跳过）**；`validate_skill.py` `0 errors / 0 warnings`。
+
 ## [0.3.1-beta] - 2026-12-22
 ### English
 - **Dual-Model Word-by-Word Audit (22 Consensus Edits Across 10 Files)**: Audited all 9 distributable files plus `evals/trigger_suite.json` via two independent models (`Gemini 4 Neon` × `codex/gpt-6.3-astra`) across 2 adversarial review rounds; `SKILL.md` kept lean at **`48` lines / `3,189` chars** (`<=80L / 4,000C`), zero private leaks, both models final verdict **`PASS` (0 blockers)**.

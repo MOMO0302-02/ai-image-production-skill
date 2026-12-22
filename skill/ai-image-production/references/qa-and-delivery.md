@@ -43,5 +43,5 @@ python -X utf8 scripts/image_qa_kit.py plan ./suite_out/image_suite.json
 python -X utf8 scripts/image_qa_kit.py probe ./01_white_bg --role white_bg_main --platform amazon_us --grid ./04_overlays_source/qa_grid.jpg --mobile-preview ./04_overlays_source/mobile_375_preview.jpg
 ```
 
-- `env` 自动检测 Pillow/`raqm`/WebP/NumPy/Playwright·Chromium（注：模块存在不保证浏览器可执行文件可用，二进制检测增强已延期）；**无 `raqm` 且无可用浏览器时对阿语 RTL/泰语返回 `fail_closed_refuse`**，防止乱码错排。
-- `probe` 自动拦截 `CMYK`、解码失败、缺像素后端（Fail-Closed 返回 `PIXEL_CHECKS_UNAVAILABLE`）、分辨率不足、边缘灰底超容差、切边截断、主体占比越界与纯白无主体异常，并在显式传入 `--grid`/`--mobile-preview` 时输出 `6px` 拼板图与全量 `375px` 手机端预览。**边界说明**：`plan` 仅验计划草稿结构；真实 ICC 配置文件解析、组合价算术、清单-文件一一对应及人工 `2×` 验字/仿标复核仍须按 §一人工或外部验收，不可仅凭脚本 `pass=true` 替代终审签发。
+- `env` 自动检测 Pillow/`raqm`/WebP/NumPy 与系统/Playwright Chromium **真实可执行文件**（零子进程扫描 `PLAYWRIGHT_BROWSERS_PATH` 与默认缓存，避免仅有 Python 模块无浏览器时误判就绪）；**无 `raqm` 且无可用浏览器二进制时对阿语 RTL/泰语返回 `fail_closed_refuse`**，防止乱码错排。
+- `probe` 自动拦截 `CMYK`、**非 sRGB 内嵌 ICC**（`NON_SRGB_ICC_PROFILE`；缺 ICC 仅告警 `MISSING_ICC_PROFILE`）、解码失败、缺像素后端（Fail-Closed 返回 `PIXEL_CHECKS_UNAVAILABLE`）、分辨率不足与社媒画幅错配（支持淘宝 `750/790px` 变高模块切片 `200–1500px`）、**格式区分纯白底（无损 PNG/VP8L 严控 `RGB(255,255,255)`，有损 JPEG/VP8 保留压缩容差）**、切边截断、**连通域主体占比（防双角黑点绕过）**与纯白无主体异常，并在显式传入 `--grid`/`--mobile-preview` 时输出 `6px` 拼板图与全量 `375px` 手机端预览。`plan` 额外支持可选多 SKU 星型锚定与组合价最小货币单位算术校验，并可通过 `plan --verify-delivery <dir>`（或 `probe --suite <json> --verify-delivery`）执行清单-交付文件 1:1 对账；`scaffold` 对轮播平台生成 `carousel_slide` 骨架并默认防覆盖（需 `--force`）。**人工 `2×` 验字/仿标复核仍不可由脚本替代签发**。

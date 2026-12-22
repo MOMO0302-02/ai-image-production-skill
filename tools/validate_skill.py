@@ -327,18 +327,23 @@ def validate_repo(repo_root: Path) -> tuple[list[str], list[str]]:
             errors.append(f"Invalid JSON in evals/trigger_suite.json: {exc}")
 
     local_bl = load_local_blocklist(repo_root)
-    for f in sorted(skill_dir.rglob("*")):
-        if not f.is_file() or "__pycache__" in f.parts or f.suffix in (".pyc", ".pyo", ".tmp") or f.name in (".DS_Store", "Thumbs.db"):
-            continue
-        text = f.read_text(encoding="utf-8", errors="ignore")
-        rel = f.relative_to(repo_root)
-        for m in SECRET_PATTERN.finditer(text):
-            errors.append(f"Potential plaintext secret '{_mask(m.group(0))}' in {rel}")
-        for m in HOST_PATH_PATTERN.finditer(text):
-            errors.append(f"Potential host path '{m.group(0)}' in {rel}")
-        if local_bl is not None:
-            for m in local_bl.finditer(text):
-                errors.append(f"Blocked private term '{_mask(m.group(0))}' in {rel}")
+    scan_roots = [skill_dir]
+    evals_dir = repo_root / "evals"
+    if evals_dir.exists():
+        scan_roots.append(evals_dir)
+    for root_dir in scan_roots:
+        for f in sorted(root_dir.rglob("*")):
+            if not f.is_file() or "__pycache__" in f.parts or f.suffix in (".pyc", ".pyo", ".tmp") or f.name in (".DS_Store", "Thumbs.db"):
+                continue
+            text = f.read_text(encoding="utf-8", errors="ignore")
+            rel = f.relative_to(repo_root)
+            for m in SECRET_PATTERN.finditer(text):
+                errors.append(f"Potential plaintext secret '{_mask(m.group(0))}' in {rel}")
+            for m in HOST_PATH_PATTERN.finditer(text):
+                errors.append(f"Potential host path '{m.group(0)}' in {rel}")
+            if local_bl is not None:
+                for m in local_bl.finditer(text):
+                    errors.append(f"Blocked private term '{_mask(m.group(0))}' in {rel}")
 
     if (skill_dir / "evals").exists():
         errors.append("Distributable skill/ai-image-production/ must NOT contain an evals/ directory.")

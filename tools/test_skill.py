@@ -10,11 +10,14 @@ from __future__ import annotations
 import argparse
 import copy
 import json
+import os
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from unittest import mock
 
 sys.dont_write_bytecode = True
 
@@ -163,14 +166,199 @@ def run_suite_a(passed: list[int]) -> None:
         # Deterministic double-build SHA-256 test
         rb = base / "build_repo"
         _copy_repo(rb)
-        rc1 = build_release.build_release(rb, "0.3.1-beta")
-        h1 = build_release.sha256_file(rb / "dist" / "ai-image-production-v0.3.1-beta.zip")
-        hs1 = build_release.sha256_file(rb / "dist" / "ai-image-production-v0.3.1-beta.skill")
+        rc1 = build_release.build_release(rb, "0.3.2-beta")
+        h1 = build_release.sha256_file(rb / "dist" / "ai-image-production-v0.3.2-beta.zip")
+        hs1 = build_release.sha256_file(rb / "dist" / "ai-image-production-v0.3.2-beta.skill")
         hl1 = build_release.sha256_file(rb / "dist" / "ai-image-production.zip")
-        rc2 = build_release.build_release(rb, "0.3.1-beta")
-        h2 = build_release.sha256_file(rb / "dist" / "ai-image-production-v0.3.1-beta.zip")
+        rc2 = build_release.build_release(rb, "0.3.2-beta")
+        h2 = build_release.sha256_file(rb / "dist" / "ai-image-production-v0.3.2-beta.zip")
         _assert(rc1 == 0 and rc2 == 0, "Double build failed", passed)
         _assert(h1 == hs1 == hl1 == h2, f"Deterministic SHA-256 mismatch: {h1} {hs1} {hl1} {h2}", passed)
+
+        # CODE-09: evals/ secret, host path, and local blocklist scanning
+        r_ev_sec = base / "evals_secret"
+        _copy_repo(r_ev_sec)
+        fake_key = "sk-" + "A" * 24
+        (r_ev_sec / "evals" / "leak.txt").write_text(f"token={fake_key}\n", encoding="utf-8")
+        e_sec, _ = validate_skill.validate_repo(r_ev_sec)
+        _assert(any("Potential plaintext secret" in x and "evals" in x for x in e_sec), f"evals secret leak missed: {e_sec}", passed)
+
+        r_ev_path = base / "evals_hostpath"
+        _copy_repo(r_ev_path)
+        fake_hp = "C:\\" + "Users" + "\\alice\\secret.json"
+        (r_ev_path / "evals" / "path_leak.txt").write_text(fake_hp, encoding="utf-8")
+        e_hp, _ = validate_skill.validate_repo(r_ev_path)
+        _assert(any("Potential host path" in x and "evals" in x for x in e_hp), f"evals host path leak missed: {e_hp}", passed)
+
+        r_ev_bl = base / "evals_blocklist"
+        _copy_repo(r_ev_bl)
+        (r_ev_bl / ".local-blocklist.txt").write_text("SECRETPRIVTERM\n", encoding="utf-8")
+        (r_ev_bl / "evals" / "bl_leak.txt").write_text("mention SECRETPRIVTERM here\n", encoding="utf-8")
+        e_bl, _ = validate_skill.validate_repo(r_ev_bl)
+        _assert(any("Blocked private term" in x and "evals" in x for x in e_bl), f"evals blocklist leak missed: {e_bl}", passed)
+
+        r_ev_in_skill = base / "evals_in_skill"
+        _copy_repo(r_ev_in_skill)
+        (r_ev_in_skill / "skill" / "ai-image-production" / "evals").mkdir()
+        e_ins, _ = validate_skill.validate_repo(r_ev_in_skill)
+        _assert(any("must NOT contain an evals/" in x for x in e_ins), f"skill/evals forbidden check broke: {e_ins}", passed)
+
+        # CODE-10: _detect_env() Playwright Chromium binary detection
+        pw_empty = base / "pw_empty"
+        pw_empty.mkdir()
+        with mock.patch.dict(os.environ, {"PLAYWRIGHT_BROWSERS_PATH": str(pw_empty)}), mock.patch.object(image_qa_kit.shutil, "which", return_value=None):
+            env_none = image_qa_kit._detect_env()
+            br_none = env_none["browser_rendering"]
+            _assert(
+                "playwright_module" in br_none
+                and br_none["browser_binary"] is False
+                and br_none["playwright_chromium_binary"] is False
+                and br_none["system_browser_binary"] is False,
+                f"Expected no browser binary: {env_none}",
+                passed,
+            )
+
+        pw_hit = base / "pw_hit"
+        fake_chrome = pw_hit / "chromium-1148" / "chrome-win" / "chrome.exe"
+        fake_chrome.parent.mkdir(parents=True, exist_ok=True)
+        fake_chrome.write_bytes(b"MZ")
+        with mock.patch.dict(os.environ, {"PLAYWRIGHT_BROWSERS_PATH": str(pw_hit)}), mock.patch.object(image_qa_kit.shutil, "which", return_value=None):
+            env_hit = image_qa_kit._detect_env()
+            br_hit = env_hit["browser_rendering"]
+            _assert(
+                br_hit["browser_binary"] is True
+                and br_hit["playwright_chromium_binary"] is True
+                and br_hit["system_browser_binary"] is False,
+                f"Expected Playwright Chromium hit: {env_hit}",
+                passed,
+            )
+
+        # CODE-10: Multi-SKU-safe star-anchor & anchor_approval
+        msku_ok = copy.deepcopy(suite_src)
+        msku_ok["shots"][0]["item_id"] = "SKU-A"
+        msku_ok["shots"][1]["item_id"] = "SKU-B"
+        msku_ok["shots"][1]["refs"] = ["@shot:IMG01"]  # flat 1-hop fan-out from depth-0 anchor
+        msku_ok["anchor_approval"] = {"anchor_shot_id": "IMG01", "approved": True}
+        msku_ok["per_sku_anchors"] = {"SKU-A": "IMG01"}
+        r_msku_ok = image_qa_kit.analyze_image_suite(msku_ok, label="msku_ok")
+        _assert(r_msku_ok["valid"] is True, f"Valid multi-SKU fan-out failed: {r_msku_ok}", passed)
+
+        msku_bad_chain = copy.deepcopy(suite_src)
+        s_a1 = copy.deepcopy(msku_bad_chain["shots"][1])
+        s_a1["id"] = "IMG04"
+        s_a1["item_id"] = "SKU-A"
+        s_a1["refs"] = ["@shot:IMG01"]
+        s_b1 = copy.deepcopy(msku_bad_chain["shots"][1])
+        s_b1["id"] = "IMG05"
+        s_b1["item_id"] = "SKU-B"
+        s_b1["refs"] = ["@shot:IMG04"]
+        msku_bad_chain["shots"][0]["item_id"] = "SKU-A"
+        msku_bad_chain["shots"].extend([s_a1, s_b1])
+        msku_bad_chain["budget_summary"]["image_est"] = 0.25
+        msku_bad_chain["budget_summary"]["total_est"] = 0.25
+        msku_bad_chain["budget_summary"]["cap_limit"] = 0.30
+        r_msku_bad = image_qa_kit.analyze_image_suite(msku_bad_chain, label="msku_bad")
+        _assert(any("sequential multi-SKU chaining" in e for e in r_msku_bad["errors"]), f"Cross-SKU chaining missed: {r_msku_bad}", passed)
+
+        msku_bad_anchor = copy.deepcopy(suite_src)
+        msku_bad_anchor["anchor_approval"] = {"anchor_shot_id": "IMG99", "approved": False}
+        msku_bad_anchor["per_sku_anchors"] = {"SKU-A": "IMG02"}  # depth 1, must be depth 0
+        r_bad_anc = image_qa_kit.analyze_image_suite(msku_bad_anchor, label="bad_anc")
+        _assert(
+            any("anchor_shot_id" in e for e in r_bad_anc["errors"]) and any("depth-0" in e for e in r_bad_anc["errors"]),
+            f"Bad anchor_approval/per_sku_anchors missed: {r_bad_anc}",
+            passed,
+        )
+
+        # CODE-10: Bundle-price minor-unit arithmetic (USD & JPY)
+        pr_usd_ok = copy.deepcopy(suite_src)
+        pr_usd_ok["pricing"] = {"unit_price": 19.99, "quantity": 3, "shipping_min": 0, "displayed_total": 59.97}
+        _assert(image_qa_kit.analyze_image_suite(pr_usd_ok)["valid"] is True, "Valid USD bundle failed", passed)
+
+        pr_usd_bad = copy.deepcopy(suite_src)
+        pr_usd_bad["pricing"] = {"unit_price": 19.99, "quantity": 3, "shipping_min": 0, "displayed_total": 59.98}
+        r_usd_bad = image_qa_kit.analyze_image_suite(pr_usd_bad)
+        _assert(any("BUNDLE_PRICE_MISMATCH" in e for e in r_usd_bad["errors"]), f"USD 1-cent mismatch missed: {r_usd_bad}", passed)
+
+        pr_jpy_ok = copy.deepcopy(suite_src)
+        pr_jpy_ok["market_context"]["currency"] = "JPY"
+        pr_jpy_ok["price_bundles"] = [
+            {
+                "unit_price": 1980,
+                "quantity": 2,
+                "shipping_min": 500,
+                "shipping_max": 800,
+                "displayed_min": 4460,
+                "displayed_max": 4760,
+                "tax_included": True,
+            }
+        ]
+        r_jpy_ok = image_qa_kit.analyze_image_suite(pr_jpy_ok)
+        _assert(r_jpy_ok["valid"] is True and not r_jpy_ok["warnings"], f"Valid JPY range failed: {r_jpy_ok}", passed)
+
+        pr_jpy_notax = copy.deepcopy(pr_jpy_ok)
+        pr_jpy_notax["price_bundles"][0].pop("tax_included")
+        r_jpy_nt = image_qa_kit.analyze_image_suite(pr_jpy_notax)
+        _assert(r_jpy_nt["valid"] is True and any("tax_note" in w for w in r_jpy_nt["warnings"]), f"Missing tax_note warning missed: {r_jpy_nt}", passed)
+
+        pr_jpy_frac = copy.deepcopy(suite_src)
+        pr_jpy_frac["shots"][1]["text_overlays"][0]["price_calc"] = {
+            "currency": "JPY",
+            "unit_price": 1000,
+            "quantity": 1,
+            "shipping_min": 0,
+            "displayed_total": 1000.5,
+        }
+        r_jpy_frac = image_qa_kit.analyze_image_suite(pr_jpy_frac)
+        _assert(any("BUNDLE_PRICE_MISMATCH" in e for e in r_jpy_frac["errors"]), f"Fractional JPY missed: {r_jpy_frac}", passed)
+
+        # CODE-10: Carousel scaffold & --force
+        for c_plat in ("xiaohongshu", "ig_carousel", "tiktok_carousel"):
+            c_dir = base / f"scaf_{c_plat}"
+            cp = subprocess.run(
+                [sys.executable, "-B", "-X", "utf8", str(KIT_PATH), "scaffold", "--platform", c_plat, "--out", str(c_dir)],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            c_file = Path(cp.stdout.strip())
+            c_doc = json.loads(c_file.read_text(encoding="utf-8"))
+            _assert(
+                all(s["role"] == "carousel_slide" for s in c_doc["shots"])
+                and c_doc["benchmark_notes"]["pre_gen_checked"] is False,
+                f"Carousel scaffold bad for {c_plat}: {c_doc}",
+                passed,
+            )
+            if c_plat == "tiktok_carousel":
+                _assert(
+                    c_doc["shots"][0]["text_overlays"][0].get("safe_bottom_px") == 180,
+                    f"TikTok carousel missing safe_bottom_px=180: {c_doc}",
+                    passed,
+                )
+            p_chk = subprocess.run(
+                [sys.executable, "-B", "-X", "utf8", str(KIT_PATH), "plan", str(c_file)],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            _assert(p_chk.returncode == 0 and json.loads(p_chk.stdout)["valid"] is True, f"Carousel plan failed for {c_plat}: {p_chk.stdout}", passed)
+
+        # Refuse overwrite without --force, succeed with --force
+        no_force = subprocess.run(
+            [sys.executable, "-B", "-X", "utf8", str(KIT_PATH), "scaffold", "--platform", "amazon_us", "--out", str(scaf_dir)],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        _assert(no_force.returncode == 1 and "without force" in no_force.stderr, f"Expected overwrite refusal: {no_force.returncode} {no_force.stderr}", passed)
+        with_force = subprocess.run(
+            [sys.executable, "-B", "-X", "utf8", str(KIT_PATH), "scaffold", "--platform", "xiaohongshu", "--out", str(scaf_dir), "--force"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        _assert(with_force.returncode == 0, f"Expected --force overwrite success: {with_force.stderr}", passed)
+        _assert(json.loads(scaf_file.read_text(encoding="utf-8"))["platform"] == "xiaohongshu", "--force did not overwrite", passed)
 
     print(f"  PASS: Suite A ({passed[0]} assertions verified).")
 
@@ -341,6 +529,226 @@ def run_suite_b(passed: list[int], strict: bool) -> int:
             im_sg.save(st_gray)
             r_sg = image_qa_kit.probe_single_image(st_gray, role="white_bg_main", platform="amazon_us")
             _assert(r_sg["pass"] is False and any(e["code"] == "WHITE_BG_IMPURE" for e in r_sg["errors"]), f"Semi-transparent gray {sg_rgba} must fail: {r_sg}", passed)
+
+        # 15. CODE-10: ICC profile parsing (sRGB confirmed vs Display P3 vs AdobeRGB1998 mluc vs missing)
+        def _build_icc(desc_text: str, color_space: bytes = b"RGB ", use_mluc: bool = False) -> bytes:
+            if use_mluc:
+                u16 = desc_text.encode("utf-16-be")
+                tag = b"mluc" + b"\x00\x00\x00\x00" + struct.pack(">II", 1, 12) + b"enUS" + struct.pack(">II", len(u16), 28) + u16
+            else:
+                asc = desc_text.encode("ascii") + b"\x00"
+                tag = b"desc" + b"\x00\x00\x00\x00" + struct.pack(">I", len(asc)) + asc + b"\x00" * 16
+            tag_off = 128 + 4 + 12
+            total_len = tag_off + len(tag)
+            hdr = bytearray(128)
+            hdr[0:4] = struct.pack(">I", total_len)
+            hdr[16:20] = color_space
+            hdr[20:24] = b"XYZ "
+            hdr[36:40] = b"acsp"
+            table = struct.pack(">I", 1) + b"desc" + struct.pack(">II", tag_off, len(tag))
+            return bytes(hdr) + table + tag
+
+        _assert(any(w["code"] == "MISSING_ICC_PROFILE" for w in r_ok["warnings"]), f"Missing ICC should warn: {r_ok}", passed)
+
+        f_srgb = d / "srgb_ok.png"
+        im_srgb = Image.new("RGB", (1200, 1200), (255, 255, 255))
+        ImageDraw.Draw(im_srgb).rectangle([300, 84, 900, 1116], fill=(40, 44, 52))
+        im_srgb.save(f_srgb, icc_profile=_build_icc("sRGB IEC61966-2.1"))
+        r_srgb = image_qa_kit.probe_single_image(f_srgb, role="white_bg_main", platform="amazon_us")
+        _assert(
+            r_srgb["pass"] is True
+            and r_srgb["icc_profile"]["status"] == "srgb_confirmed"
+            and not any(w["code"] == "MISSING_ICC_PROFILE" for w in r_srgb["warnings"]),
+            f"sRGB ICC should pass cleanly: {r_srgb}",
+            passed,
+        )
+
+        f_p3 = d / "display_p3.png"
+        im_srgb.save(f_p3, icc_profile=_build_icc("Display P3"))
+        r_p3 = image_qa_kit.probe_single_image(f_p3, role="white_bg_main", platform="amazon_us")
+        _assert(r_p3["pass"] is False and any(e["code"] == "NON_SRGB_ICC_PROFILE" for e in r_p3["errors"]), f"Display P3 must fail: {r_p3}", passed)
+
+        f_argb = d / "adobe_rgb.png"
+        im_srgb.save(f_argb, icc_profile=_build_icc("AdobeRGB1998", use_mluc=True))
+        r_argb = image_qa_kit.probe_single_image(f_argb, role="white_bg_main", platform="amazon_us")
+        _assert(r_argb["pass"] is False and any(e["code"] == "NON_SRGB_ICC_PROFILE" for e in r_argb["errors"]), f"AdobeRGB1998 mluc must fail: {r_argb}", passed)
+
+        # 16. CODE-10: Format-aware white-bg tolerance (PNG 254 fails; lossless WebP 254 fails; JPEG-90 white passes)
+        f_png_254 = _make_white_bg("png_254.png", (1200, 1200), (254, 254, 254), 0.86)
+        r_png_254 = image_qa_kit.probe_single_image(f_png_254, role="white_bg_main", platform="amazon_us")
+        _assert(r_png_254["pass"] is False and any(e["code"] == "WHITE_BG_IMPURE" for e in r_png_254["errors"]), f"PNG 254 bg must fail strict lossless: {r_png_254}", passed)
+
+        f_wpl_254 = d / "lossless_254.webp"
+        im_254 = Image.new("RGB", (1200, 1200), (254, 254, 254))
+        ImageDraw.Draw(im_254).rectangle([300, 84, 900, 1116], fill=(40, 44, 52))
+        im_254.save(f_wpl_254, format="WEBP", lossless=True)
+        r_wpl_254 = image_qa_kit.probe_single_image(f_wpl_254, role="white_bg_main", platform="amazon_us")
+        _assert(r_wpl_254["pass"] is False and any(e["code"] == "WHITE_BG_IMPURE" for e in r_wpl_254["errors"]), f"Lossless WebP 254 bg must fail: {r_wpl_254}", passed)
+
+        f_jpg_90 = d / "white_q90.jpg"
+        im_srgb.save(f_jpg_90, format="JPEG", quality=90)
+        r_jpg_90 = image_qa_kit.probe_single_image(f_jpg_90, role="white_bg_main", platform="amazon_us")
+        _assert(r_jpg_90["pass"] is True, f"JPEG-90 pure white bg should pass: {r_jpg_90}", passed)
+
+        # 17. CODE-10: Connected-component 2-dot bypass & dust speck filter
+        f_dots = d / "two_dots.png"
+        im_dots = Image.new("RGB", (1200, 1200), (255, 255, 255))
+        dr_dots = ImageDraw.Draw(im_dots)
+        dr_dots.rectangle([40, 40, 69, 69], fill=(20, 20, 20))
+        dr_dots.rectangle([1130, 1130, 1159, 1159], fill=(20, 20, 20))
+        im_dots.save(f_dots)
+        r_dots = image_qa_kit.probe_single_image(f_dots, role="white_bg_main", platform="amazon_us")
+        _assert(
+            r_dots["pass"] is False
+            and any(e["code"] == "FRAGMENTED_SUBJECT_BYPASS" for e in r_dots["errors"])
+            and any(e["code"] == "SUBJECT_OCCUPANCY_OUT_OF_RANGE" for e in r_dots["errors"]),
+            f"2-dot bypass must fail: {r_dots}",
+            passed,
+        )
+
+        f_speck = d / "with_speck.png"
+        im_speck = im_srgb.copy()
+        ImageDraw.Draw(im_speck).rectangle([2, 2, 4, 4], fill=(10, 10, 10))
+        im_speck.save(f_speck)
+        r_speck = image_qa_kit.probe_single_image(f_speck, role="white_bg_main", platform="amazon_us")
+        _assert(r_speck["pass"] is True and not any(e["code"] == "SUBJECT_CLIPPED" for e in r_speck["errors"]), f"Tiny dust speck should be filtered: {r_speck}", passed)
+
+        # 18. CODE-10: Social aspect-ratio enforcement (Pillow & stdlib)
+        for nm, size, plat, role, should_pass in [
+            ("tt_ok.png", (1080, 1920), "tiktok_carousel", "carousel_slide", True),
+            ("tt_bad.png", (1080, 1080), "tiktok_carousel", "carousel_slide", False),
+            ("xhs_ok.png", (1242, 1660), "xiaohongshu", "carousel_slide", True),
+            ("xhs_bad.png", (1080, 1080), "xiaohongshu", "carousel_slide", False),
+            ("ig_45.png", (1080, 1350), "ig_carousel", "carousel_slide", True),
+            ("ig_11.png", (1080, 1080), "ig_carousel", "carousel_slide", True),
+            ("ig_bad.png", (1080, 1920), "ig_carousel", "carousel_slide", False),
+        ]:
+            fp = d / nm
+            Image.new("RGB", size, (235, 235, 235)).save(fp)
+            rr = image_qa_kit.probe_single_image(fp, role=role, platform=plat)
+            has_ar_err = any(e["code"] == "ASPECT_RATIO_MISMATCH" for e in rr["errors"])
+            _assert((not has_ar_err) == should_pass, f"Aspect ratio check wrong for {nm} ({plat}): {rr}", passed)
+            if not should_pass:
+                rs = image_qa_kit.probe_single_image(fp, role=role, platform=plat, force_stdlib=True)
+                _assert(any(e["code"] == "ASPECT_RATIO_MISMATCH" for e in rs["errors"]), f"Stdlib aspect mismatch missed for {nm}: {rs}", passed)
+
+        # 19. CODE-10: Taobao 750/790 variable-height slices
+        tb_ok = d / "taobao_ok"
+        tb_ok.mkdir()
+        Image.new("RGB", (750, 400), (240, 240, 240)).save(tb_ok / "s1.png")
+        Image.new("RGB", (750, 900), (240, 240, 240)).save(tb_ok / "s2.png")
+        r_tb_ok = image_qa_kit.probe_target(tb_ok, role="pdp_callout", platform="taobao_pdp")
+        _assert(r_tb_ok["pass"] is True, f"Taobao 750 variable slices should pass: {r_tb_ok}", passed)
+
+        tb_tall = d / "tb_tall.png"
+        Image.new("RGB", (750, 1600), (240, 240, 240)).save(tb_tall)
+        r_tb_tall = image_qa_kit.probe_single_image(tb_tall, role="pdp_callout", platform="taobao_pdp")
+        _assert(any(e["code"] == "TAOBAO_SLICE_HEIGHT_EXCEEDED" for e in r_tb_tall["errors"]), f"Taobao >1500 should fail: {r_tb_tall}", passed)
+        r_tb_tall_std = image_qa_kit.probe_single_image(tb_tall, role="pdp_callout", platform="taobao_pdp", force_stdlib=True)
+        _assert(any(e["code"] == "TAOBAO_SLICE_HEIGHT_EXCEEDED" for e in r_tb_tall_std["errors"]), f"Taobao stdlib >1500 should fail: {r_tb_tall_std}", passed)
+
+        tb_short = d / "tb_short.png"
+        Image.new("RGB", (790, 150), (240, 240, 240)).save(tb_short)
+        r_tb_short = image_qa_kit.probe_single_image(tb_short, role="pdp_callout", platform="taobao_pdp")
+        _assert(any(e["code"] == "RESOLUTION_TOO_LOW" for e in r_tb_short["errors"]), f"Taobao <200 should fail: {r_tb_short}", passed)
+
+        tb_mix = d / "taobao_mix"
+        tb_mix.mkdir()
+        Image.new("RGB", (750, 400), (240, 240, 240)).save(tb_mix / "a.png")
+        Image.new("RGB", (790, 400), (240, 240, 240)).save(tb_mix / "b.png")
+        r_tb_mix = image_qa_kit.probe_target(tb_mix, role="pdp_callout", platform="taobao_pdp")
+        _assert(
+            r_tb_mix["pass"] is False and any(e["code"] == "SIBLING_DIMENSION_MISMATCH" for e in r_tb_mix["batch_errors"]),
+            f"Taobao 750/790 mix must fail: {r_tb_mix}",
+            passed,
+        )
+
+        # 20. CODE-10: verify_delivery() layered pass, missing, orphan, dim/format mismatch & CLI
+        vd_suite_dir = d / "vd_suite"
+        vd_suite_path = image_qa_kit.scaffold_suite("amazon_us", vd_suite_dir)
+        vd_doc = json.loads(vd_suite_path.read_text(encoding="utf-8"))
+        vd_doc["deliverable_format"] = "png"
+        vd_doc["shots"][0]["width"] = 1000
+        vd_doc["shots"][0]["height"] = 1000
+        vd_doc["shots"][1]["width"] = 1000
+        vd_doc["shots"][1]["height"] = 1000
+        vd_doc["shots"][1]["text_overlays"][0]["max_width_px"] = 800
+        vd_doc["anchor_approval"] = {"anchor_shot_id": "IMG01", "approved": False}
+        vd_suite_path.write_text(json.dumps(vd_doc, indent=2), encoding="utf-8")
+
+        vd_deliv = d / "vd_deliv"
+        (vd_deliv / "01_white_bg").mkdir(parents=True)
+        (vd_deliv / "02_hero_scenes").mkdir(parents=True)
+        (vd_deliv / "04_overlays_source").mkdir(parents=True)
+        im_vd_main = Image.new("RGB", (1000, 1000), (255, 255, 255))
+        ImageDraw.Draw(im_vd_main).rectangle([250, 70, 750, 930], fill=(40, 44, 52))
+        im_vd_main.save(vd_deliv / "01_white_bg" / "IMG01_main.png")
+        Image.new("RGB", (1000, 1000), (235, 235, 235)).save(vd_deliv / "02_hero_scenes" / "IMG02_hero.png")
+        Image.new("RGB", (200, 200), (0, 0, 0)).save(vd_deliv / "04_overlays_source" / "ignored.png")
+        Image.new("RGB", (200, 200), (0, 0, 0)).save(vd_deliv / "02_hero_scenes" / "qa_grid.jpg")
+        Image.new("RGB", (200, 200), (0, 0, 0)).save(vd_deliv / "02_hero_scenes" / "mobile_375_preview.jpg")
+
+        r_vd_ok = image_qa_kit.verify_delivery(vd_suite_path, vd_deliv)
+        _assert(
+            r_vd_ok["pass"] is True
+            and r_vd_ok["layered"] is True
+            and any(w["code"] == "QA_CHECKLIST_INCOMPLETE" for w in r_vd_ok["warnings"])
+            and any(w["code"] == "ANCHOR_APPROVAL_PENDING" for w in r_vd_ok["warnings"]),
+            f"Layered verify_delivery should pass with pending warnings: {r_vd_ok}",
+            passed,
+        )
+
+        # CLI plan --verify-delivery & probe --suite --verify-delivery
+        cli_plan_vd = subprocess.run(
+            [sys.executable, "-B", "-X", "utf8", str(KIT_PATH), "plan", str(vd_suite_path), "--verify-delivery", str(vd_deliv)],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        _assert(cli_plan_vd.returncode == 0 and json.loads(cli_plan_vd.stdout)["pass"] is True, f"CLI plan --verify-delivery failed: {cli_plan_vd.stdout} {cli_plan_vd.stderr}", passed)
+        cli_probe_vd = subprocess.run(
+            [sys.executable, "-B", "-X", "utf8", str(KIT_PATH), "probe", str(vd_deliv), "--suite", str(vd_suite_path), "--verify-delivery"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        _assert(cli_probe_vd.returncode == 0 and json.loads(cli_probe_vd.stdout)["pass"] is True, f"CLI probe --verify-delivery failed: {cli_probe_vd.stdout} {cli_probe_vd.stderr}", passed)
+
+        # Missing + orphan + dimension mismatch + format mismatch
+        (vd_deliv / "02_hero_scenes" / "IMG02_hero.png").unlink()
+        Image.new("RGB", (800, 800), (235, 235, 235)).save(vd_deliv / "02_hero_scenes" / "extra_orphan.png")
+        r_vd_miss = image_qa_kit.verify_delivery(vd_suite_path, vd_deliv)
+        miss_codes = {e["code"] for e in r_vd_miss["errors"]}
+        _assert(
+            r_vd_miss["pass"] is False
+            and "MISSING_DELIVERABLE_FOR_SHOT" in miss_codes
+            and "ORPHAN_DELIVERABLE_FILE" in miss_codes,
+            f"Missing/orphan check failed: {r_vd_miss}",
+            passed,
+        )
+
+        # Dim mismatch + format mismatch (.png vs jpg)
+        (vd_deliv / "02_hero_scenes" / "extra_orphan.png").unlink()
+        Image.new("RGB", (800, 800), (235, 235, 235)).save(vd_deliv / "02_hero_scenes" / "IMG02_hero.jpg", format="JPEG")
+        r_vd_dimfmt = image_qa_kit.verify_delivery(vd_suite_path, vd_deliv)
+        df_codes = {e["code"] for e in r_vd_dimfmt["errors"]}
+        _assert(
+            "MANIFEST_DIMENSION_MISMATCH" in df_codes and "MANIFEST_FORMAT_MISMATCH" in df_codes,
+            f"Dim/format mismatch missed: {r_vd_dimfmt}",
+            passed,
+        )
+
+        # jpg / jpeg equivalence
+        vd_doc_jpg = copy.deepcopy(vd_doc)
+        vd_doc_jpg["deliverable_format"] = "jpg"
+        vd_jpg_suite = vd_suite_dir / "image_suite_jpg.json"
+        vd_jpg_suite.write_text(json.dumps(vd_doc_jpg, indent=2), encoding="utf-8")
+        vd_jpg_deliv = d / "vd_jpg_deliv"
+        vd_jpg_deliv.mkdir()
+        im_vd_main.save(vd_jpg_deliv / "IMG01_main.jpeg", format="JPEG", quality=92)
+        Image.new("RGB", (1000, 1000), (235, 235, 235)).save(vd_jpg_deliv / "IMG02_hero.jpg", format="JPEG", quality=92)
+        r_vd_jpeg = image_qa_kit.verify_delivery(vd_jpg_suite, vd_jpg_deliv)
+        _assert(r_vd_jpeg["pass"] is True, f"jpg/jpeg equivalence failed: {r_vd_jpeg}", passed)
 
     print(f"  PASS: Suite B ({passed[0] - before} image QA assertions verified).")
     return 0

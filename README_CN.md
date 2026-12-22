@@ -32,7 +32,9 @@
 
 真品防白牌、去 5 类 AI 假光毒词、`2×` 验字、跨国合规口径与 `image.*` 图像能力路由均**按技能名与精确章节标题引用** `ai-video-production`，不重复拷贝维护两份。
 
-## 核心能力（v0.3.1-beta）
+## 核心能力（v0.3.2-beta）
+
+- **校验器脱敏扩展与 `image_qa_kit.py` 引擎升级（v0.3.2-beta）**：`validate_skill.py` 纳入 `evals/` 脱敏扫描；`image_qa_kit.py` 新增 Playwright 真实二进制检测、多 SKU 星型锚定与 `Decimal` 组合价算术校验、纯 Python ICC sRGB 解析、格式区分白底容差、8 连通域占比防双点绕过、社媒画幅与淘宝 `750/790px` 切片、轮播 `scaffold --force` 及 `plan --verify-delivery` 1:1 对账（**`116/116`** 严格测试全过）。
 
 - **双模型逐字对抗审计精修（v0.3.1-beta）**：经 `Gemini 4 Neon` × `codex/gpt-6.3-astra` 两轮复审落盘 10 文件 / 22 条共识改写（**双方全部 `PASS` / 0 blocker**）：明确 Amazon 主图为零后加营销文字并保留真品原生印字与 `2×` 验字，补齐 `Colorways` 单变量换色例外，统一 `cold_sku_swap_candidate` 双端缺需求判定，完成 `image_qa_kit.py` 三处外科修复（24B 纯头部 PNG 阻断、提示词词根安全化、`375px` 预览不截断），并注明 `Playwright/Chromium` 检测边界。
 
@@ -65,7 +67,7 @@ ai-image-production-skill/
 ```powershell
 python -B -X utf8 tools/validate_skill.py
 python -B -X utf8 tools/test_skill.py --strict
-python -B -X utf8 tools/build_release.py --version 0.3.1-beta
+python -B -X utf8 tools/build_release.py --version 0.3.2-beta
 ```
 
-`v0.3.1-beta` 实测结果：`validate_skill.py` **0 错 0 警**、`test_skill.py --strict` **`62/62` 全过（0 跳过）**、连续两次打包 SHA-256 完全一致（`35,336 B`，`63aee807...`）、16 题三向触发盲测 **`16/16 (100%)`** 精确命中（误触率 **`0%`**）、4 题全量静图质量盲检 **`4/4` 通过（零视频串味）**。
+`v0.3.2-beta` 实测结果：`validate_skill.py` **0 错 0 警**、`test_skill.py --strict` **`116/116` 全过（0 跳过）**、连续两次打包 SHA-256 完全一致（`43,980 B`，`0f9755f1...`）、16 题三向触发盲测 **`16/16 (100%)`** 精确命中（误触率 **`0%`**）、4 题全量静图质量盲检 **`4/4` 通过（零视频串味）**。
