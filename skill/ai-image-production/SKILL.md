@@ -11,7 +11,7 @@ description: >-
   and do NOT use for company-private ops portals, mascot avatars, ad-spend attachments,
   or internal warehouses (use your private ops skill).
 metadata:
-  version: 0.3.2-beta
+  version: 0.3.3-beta
   stage: beta
 ---
 

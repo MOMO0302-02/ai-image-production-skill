@@ -4,6 +4,19 @@ All notable changes to `ai-image-production-skill` are documented in this file.
 
 > **Public Beta (`v0.x-beta`)**: All releases prior to `1.0.0` use the `v0.x-beta` Beta series (`1.0.0` is reserved for GA).
 
+## [0.3.3-beta] - 2026-12-22
+### English
+- **Wording Clarifications**:
+  - Clarified the Amazon main-image reference in [verticals-and-realism.md](skill/ai-image-production/references/verticals-and-realism.md) as zero added marketing text while preserving authentic native product printing with `2x` verification.
+  - Clarified `cold_sku_swap_candidate=true` phrasing in [localization-and-benchmark.md](skill/ai-image-production/references/localization-and-benchmark.md) to explicitly state pausing production and recommending SKU replacement.
+- **Verification**: With local gitignored `.local-blocklist.txt` active — `tools/validate_skill.py` `0 errors`, `tools/test_skill.py --strict` **116/116 passed (0 failed, 0 skipped)**.
+
+### 简体中文
+- **措辞精确化微调**：
+  - 完善 [verticals-and-realism.md](skill/ai-image-production/references/verticals-and-realism.md) 中 Amazon 主图规则简称，明确为“零后加营销文字、保留真品原生印字并 `2×` 验字”。
+  - 完善 [localization-and-benchmark.md](skill/ai-image-production/references/localization-and-benchmark.md) 中 `cold_sku_swap_candidate=true` 表述为“暂停硬拍并建议换品”。
+- **验证结果**：在启用本地 `.local-blocklist.txt`（已被 `.gitignore` 忽略）条件下，`tools/validate_skill.py` **`0 errors`**，`tools/test_skill.py --strict` **`116/116` 全过（0 失败 / 0 跳过）**。
+
 ## [0.3.2-beta] - 2026-12-22
 ### English
 - **Validator Leak Scan (`CODE-09`)**: Extended [tools/validate_skill.py](tools/validate_skill.py) secret, host-path, and `.local-blocklist.txt` scanning to include `evals/` alongside `skill/ai-image-production/`.

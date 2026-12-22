@@ -32,7 +32,7 @@ A standalone, provider-agnostic skill repository dedicated to **pure static e-co
 
 Shared visual-fidelity rules (anti-white-label washing, 5 banned AI fake-light stems, `2x` logo text check, global compliance tables, and `image.*` capability routing) are **referenced by skill name and exact section title** from `ai-video-production` — never duplicated.
 
-## Core Capabilities (v0.3.2-beta)
+## Core Capabilities (v0.3.3-beta)
 
 - **Hardened Validator & Upgraded `image_qa_kit.py` Engine (v0.3.2-beta)**: Extended `validate_skill.py` leak scanning to `evals/`; upgraded `image_qa_kit.py` with Playwright Chromium binary detection, multi-SKU star-anchor & `Decimal` bundle-price checks, pure-Python ICC sRGB parser, format-aware white-bg tolerance, connected-component occupancy (blocking 2-dot bypass), social aspect-ratio & Taobao `750/790px` slice checks, carousel-aware `scaffold --force`, and `plan --verify-delivery` 1:1 manifest reconciliation (**116/116** strict tests passing).
 
@@ -67,7 +67,7 @@ ai-image-production-skill/
 ```powershell
 python -B -X utf8 tools/validate_skill.py
 python -B -X utf8 tools/test_skill.py --strict
-python -B -X utf8 tools/build_release.py --version 0.3.2-beta
+python -B -X utf8 tools/build_release.py --version 0.3.3-beta
 ```
 
 Verified on `v0.3.2-beta`: `validate_skill.py` **0 errors / 0 warnings**, `test_skill.py --strict` **`116/116` passed (0 skipped)**, deterministic double-build SHA-256 identical (`43,980 B`, `0f9755f1...`), **16/16 (100%)** blind 3-way trigger accuracy (**0%** false-trigger rate), **4/4** full-skill quality check (**0** video bleed).
