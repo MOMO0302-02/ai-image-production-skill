@@ -4,6 +4,23 @@ All notable changes to `ai-image-production-skill` are documented in this file.
 
 > **Public Beta (`v0.x-beta`)**: All releases prior to `1.0.0` use the `v0.x-beta` Beta series (`1.0.0` is reserved for GA).
 
+## [0.3.1-beta] - 2026-12-22
+### English
+- **Dual-Model Word-by-Word Audit (22 Consensus Edits Across 10 Files)**: Audited all 9 distributable files plus `evals/trigger_suite.json` via two independent models (`Gemini 4 Neon` × `codex/gpt-6.3-astra`) across 2 adversarial review rounds; `SKILL.md` kept lean at **`48` lines / `3,189` chars** (`<=80L / 4,000C`), zero private leaks, both models final verdict **`PASS` (0 blockers)**.
+- **Amazon Print Preservation, Colorways Exception & Unified Cold-SKU Rule** ([ecom-platform-specs.md](skill/ai-image-production/references/ecom-platform-specs.md) · [image-models-guide.md](skill/ai-image-production/references/image-models-guide.md) · [localization-and-benchmark.md](skill/ai-image-production/references/localization-and-benchmark.md) · [composition-and-typography.md](skill/ai-image-production/references/composition-and-typography.md) · [evals/trigger_suite.json](evals/trigger_suite.json)):
+  - Clarified Amazon main image rule as zero **added marketing text**, badges, watermarks, or unrelated props while preserving authentic native product printing with `2x` verification (aligned with `trigger_suite.json` I04 wording).
+  - Added single-variable recolor (`Colorways`) exception to preserve-all-attributes guidance: only the target region changes to the specified color name and `#HEX`, keeping print, silhouette, and camera angle locked.
+  - Unified `cold_sku_swap_candidate=true` to trigger only when both target and fallback reference platforms lack qualified demand evidence (missing differentiation evidence alone triggers extra research, not SKU swap).
+- **`scripts/image_qa_kit.py` Surgical Fixes & Tooling Clarity** ([image_qa_kit.py](skill/ai-image-production/scripts/image_qa_kit.py) · [qa-and-delivery.md](skill/ai-image-production/references/qa-and-delivery.md)): Fail-closed on 24-byte header-only PNGs, hardened banned prompt stems, removed silent `paths[:6]` mobile-preview truncation, and clarified `Playwright/Chromium` module-vs-binary detection note; `validate_skill.py` `0 errors`, `test_skill.py --strict` **62/62 passed**.
+
+### 简体中文
+- **双模型逐字对抗审计精修（10 文件 / 22 条共识改写）**：经 `Gemini 4 Neon` × `codex/gpt-6.3-astra` 两轮独立盲审、对抗互挑与 Diff 复审，`SKILL.md` 保持精简（**48 行 / 3,189 字符** <= `80L / 4,000C`），零私域词泄露，双模型终审全部 **`PASS`（0 blocker）**。
+- **Amazon 主图原生印字保留、`Colorways` 换色例外与冷品判定统一**（[ecom-platform-specs.md](skill/ai-image-production/references/ecom-platform-specs.md) · [image-models-guide.md](skill/ai-image-production/references/image-models-guide.md) · [localization-and-benchmark.md](skill/ai-image-production/references/localization-and-benchmark.md) · [composition-and-typography.md](skill/ai-image-production/references/composition-and-typography.md) · [evals/trigger_suite.json](evals/trigger_suite.json)）：
+  - 明确 Amazon 主图为**零后加营销文字**、零徽章、零水印、零无关道具，同时完整保留真品原生印字并执行 `2×` 验字（同步更新 `trigger_suite.json` I04 表述）。
+  - 为多轮编辑保底锁句补齐 `Colorways` 单变量换色例外：仅允许指定区域按目标色名与 `#HEX` 改色，其余区域、原生印字、轮廓与机位保持不变。
+  - 统一 `cold_sku_swap_candidate=true` 仅在目标平台与备用参考端均无有效需求证据时触发（仅缺差异化证据时补查，不直接换品）；简化跨文档 `§二` 指针。
+- **`scripts/image_qa_kit.py` 外科修复与检测边界透明化**（[image_qa_kit.py](skill/ai-image-production/scripts/image_qa_kit.py) · [qa-and-delivery.md](skill/ai-image-production/references/qa-and-delivery.md)）：对 24 字节纯头部 PNG fail-closed、加固禁用提示词词根、移除 `375px` 预览静默 `paths[:6]` 截断，并注明 `Playwright/Chromium` 模块检测不保证浏览器可执行文件存在；`validate_skill.py` `0 errors`，`test_skill.py --strict` **`62/62` 全过**。
+
 ## [0.3.0-beta] - 2026-12-21
 ### English
 - **Expanded Evaluation & Sanitized 3-Way Trigger Suite**: Upgraded [evals/evals.json](evals/evals.json) from 3 to **6 scenarios (30 substantive assertions)** covering global localization/RTL Fail-Closed, layered pixel-lock + 8-model routing, vertical traps, and QA probe/funnel repair; expanded [evals/trigger_suite.json](evals/trigger_suite.json) from 12 to **16 tough 3-way boundary cases** (`private-ops` sanitized enum, **16/16 = 100%** blind accuracy, **0%** false-trigger rate).

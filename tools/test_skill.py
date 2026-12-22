@@ -163,12 +163,12 @@ def run_suite_a(passed: list[int]) -> None:
         # Deterministic double-build SHA-256 test
         rb = base / "build_repo"
         _copy_repo(rb)
-        rc1 = build_release.build_release(rb, "0.3.0-beta")
-        h1 = build_release.sha256_file(rb / "dist" / "ai-image-production-v0.3.0-beta.zip")
-        hs1 = build_release.sha256_file(rb / "dist" / "ai-image-production-v0.3.0-beta.skill")
+        rc1 = build_release.build_release(rb, "0.3.1-beta")
+        h1 = build_release.sha256_file(rb / "dist" / "ai-image-production-v0.3.1-beta.zip")
+        hs1 = build_release.sha256_file(rb / "dist" / "ai-image-production-v0.3.1-beta.skill")
         hl1 = build_release.sha256_file(rb / "dist" / "ai-image-production.zip")
-        rc2 = build_release.build_release(rb, "0.3.0-beta")
-        h2 = build_release.sha256_file(rb / "dist" / "ai-image-production-v0.3.0-beta.zip")
+        rc2 = build_release.build_release(rb, "0.3.1-beta")
+        h2 = build_release.sha256_file(rb / "dist" / "ai-image-production-v0.3.1-beta.zip")
         _assert(rc1 == 0 and rc2 == 0, "Double build failed", passed)
         _assert(h1 == hs1 == hl1 == h2, f"Deterministic SHA-256 mismatch: {h1} {hs1} {hl1} {h2}", passed)
 

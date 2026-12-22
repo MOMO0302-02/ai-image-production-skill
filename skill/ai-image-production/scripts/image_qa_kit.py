@@ -141,6 +141,11 @@ BANNED_PROMPT_PATTERNS = [
     re.compile(r"\bmasterpiece\b", re.IGNORECASE),
     re.compile(r"\bultra[- ]sharp\b", re.IGNORECASE),
     re.compile(r"\bunbranded\b", re.IGNORECASE),
+    re.compile(r"\bplain\s+blank\b", re.IGNORECASE),
+    re.compile(r"无\s*logo", re.IGNORECASE),
+    re.compile(r"\b85mm\s+f/1\.4\b", re.IGNORECASE),
+    re.compile(r"\bsmooth\s+gimbal\s+glide\b", re.IGNORECASE),
+    re.compile(r"\bauthentic\s+smartphone\s+optics\b", re.IGNORECASE),
     re.compile(r"(?<![A-Za-z0-9])8k(?![A-Za-z0-9])", re.IGNORECASE),
     re.compile(r"\bdslr\b", re.IGNORECASE),
     re.compile(r"\b(?:TBD|TODO)\b|待补充", re.IGNORECASE),
@@ -544,6 +549,10 @@ def probe_single_image(
                 "code": "ASPECT_RATIO_MISMATCH",
                 "detail": f"{platform} white_bg_main must be exact 1:1 square (got {w}x{h}).",
             })
+        findings.append({
+            "code": "PIXEL_CHECKS_UNAVAILABLE",
+            "detail": "Pillow/NumPy unavailable; fail-closed because pixel-level QA did not run.",
+        })
         warnings.append({"code": "PIXEL_CHECKS_SKIPPED", "detail": "Pillow/NumPy unavailable; header-only check performed."})
         return {
             "file": path.name,
@@ -551,7 +560,7 @@ def probe_single_image(
             "height": h,
             "mode": "unknown",
             "pixel_checks_run": False,
-            "pass": len(findings) == 0,
+            "pass": False,
             "errors": findings,
             "warnings": warnings,
         }
@@ -750,7 +759,7 @@ def _build_mobile_preview(paths: list[Path], out_path: Path, target_width: int =
     from PIL import Image
 
     strips: list[Image.Image] = []
-    for p in paths[:6]:
+    for p in paths:
         with Image.open(p) as im:
             rgb = im.convert("RGB")
             new_h = max(1, int(round(rgb.height * (target_width / rgb.width))))

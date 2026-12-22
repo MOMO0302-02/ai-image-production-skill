@@ -7,17 +7,16 @@
 ### 1. 技术规格与移动端 `375px` 可读门禁
 - 像素宽高与画幅比 100% 匹配目标平台（例：Amazon 主图推荐 `2000×2000`，小红书 `1242×1660` 或 `1080×1440`）；
 - 色彩空间确认为 `sRGB`（严禁 `CMYK` 误导出），无色带、明显锯齿、拉伸变形或重度压缩块；
-- 辅图/信息图缩至 **`~375px` 手机屏宽**（眯眼测试）仍一眼可读主标题与核心卖点；单文件体积符合平台上限。
+- 所有含文案辅图与全套轮播页均须生成 **`375px` 手机屏宽预览**（覆盖全部页面不截断），逐页核验文字完整可读且对比度 `>=4.5:1`；单文件体积符合平台上限。
 
 ### 2. 纯白底与主体占比门禁（白底主图必查）
-- 采样四角与四边背景像素，纯白底主图必须为 `RGB(255,255,255)`（零灰雾、零色偏、零脏斑）；
+- 纯白底主图交付目标为 `RGB(255,255,255)`（零灰雾、零色偏、零脏斑；注：`image_qa_kit.py` 自动化探针对 JPEG 压缩采用边缘容差检测，交付前仍须人工确认边缘无明显灰雾）；
 - **Amazon 主图占比 `>=85%`（推荐紧凑裁切 `85%–90%`）；通用平台 `80%–88%`**，边缘完整无截断；
 - 保留真实柔和接地影，拒绝生硬纯黑投影或无影悬空贴纸感。
 
 ### 3. 保真、5 大 AI 高危人工 `2×` 复核与合规门禁
-- **5 大高危区强制放大 `2×` 人工复核**：① 手持人手与指节；② 透明玻璃/液体折射；③ 镜面与高光金属反射；④ 接触阴影与抠图杂边；⑤ 密集包装印刷小字/Logo（保真标准引用 `ai-video-production` 的 `references/craft-realism-and-physics.md`「一、首帧生图 6 层公式与防贴纸融合」）。
-- 严禁把 AI 生成的卷尺刻度、秤盘读数或虚构成分表小字作为参数证据；
-- **声明、图价与资质核验**：无证产品禁写医疗/治愈词与夸大对比；所有数据/功效文字需有 `claim_evidence` 实证来源；**展示套装件数必须与标价/阶梯价严格一致（无未核实划线对比价）**；所有叠字无错别字、无溢出截断、不压平台安全区。
+- **5 大高危区强制放大 `2×` 人工复核**：① 手持人手与指节；② 透明玻璃/液体折射；③ 镜面与高光金属反射；④ 接触阴影与抠图杂边；⑤ **全部实物标牌与包装小字（即便清单标 `has_brand_text=false` 亦须对照原图与成品双核 `2×` 验字，防止漏标洗白）**；保真标准引用 `ai-video-production` `references/craft-realism-and-physics.md` §一。
+- **声明、图价、仿标、排版与防遮挡核验**：声明与定价算术执行 [verticals-and-realism.md](./verticals-and-realism.md) §三（禁 AI 刻度当证据，机算组合价上下限尾数）；**清零配饰/鞋履/背景第三方仿标**；**底卡/角标不压产品核心部件与织标**；逐页核验叠字无错别字、无词中截断、无丢空格、无缺字豆腐块且符合平台安全区。
 
 ### 4. 多 SKU 批一致性门禁
 - 将同套主图、辅图与多色变体排成一张**网格接触表（建议 `6px` 防串边间距）**横向巡检：
@@ -28,8 +27,9 @@
 ## 二、抽卡止损、Wave 1–3 返修与洁净交付目录
 
 - **止损上限**：单张底图最多抽 **3 次**；同一瑕疵位置连翻 **2 次**立即停抽，改构图、换参考图、切分层像素锁路线或换图像模型（如切 `image.dense_text`）；整套套图终审返修最多 **2 轮**。分级返修顺序见 [references/localization-and-benchmark.md](./localization-and-benchmark.md)「三、Wave 1–3 静态图分级返修漏斗」。
-- **洁净交付分层**（不含过程废稿、临时脚本或明文凭据）：
-  - `01_white_bg/`：最终纯白底主图（按 SKU 命名）；
+- **视频+图文双发协作**：双发任务与视频轨共享 `hero_refs` 并**各自独立验收**——本技能仅管静图轮播交付（按 [ecom-platform-specs.md](./ecom-platform-specs.md) 核验画幅、TikTok `safe_bottom >= 180px` 与底部 `384px` UI 避让、防遮挡、`2×` 验字、`6px` 拼板与 `375px` 预览），不动已有视频文件；视频制作、分辨率与模型规则一律转 **`ai-video-production`**。
+- **洁净交付分层与串行版本保护**（不含过程废稿、临时脚本或明文凭据；返修顺延版本号不覆盖历史已审包，多 Agent 批产由单一写者串行落盘交付）：
+  - `01_white_bg/`：最终纯白底主图（按 `<suite_id>_<SKU>_<shot_id>_<role>_<WxH>.<ext>` 命名）；
   - `02_hero_scenes/`：场景主图与封面图；
   - `03_pdp_gallery/`：静图商详切片、卖点拆解图或图文轮播成片；
   - `04_overlays_source/`：无字底图、叠字 SVG/设计源稿与 `image_suite.json`、`qa_grid.jpg`、`mobile_375_preview.jpg`。
@@ -43,5 +43,5 @@ python -X utf8 scripts/image_qa_kit.py plan ./suite_out/image_suite.json
 python -X utf8 scripts/image_qa_kit.py probe ./01_white_bg --role white_bg_main --platform amazon_us --grid ./04_overlays_source/qa_grid.jpg --mobile-preview ./04_overlays_source/mobile_375_preview.jpg
 ```
 
-- `env` 自动检测 Pillow/`raqm`/WebP/NumPy/Chromium；**无 `raqm` 且无浏览器时对阿语 RTL/泰语返回 `fail_closed_refuse`**，防止乱码错排。
-- `probe` 自动拦截 `CMYK`、分辨率不足、非纯白边缘、切边截断、主体占比越界与纯白无主体异常，并在批量目录输出 `6px` 拼板图与 `375px` 手机端预览。
+- `env` 自动检测 Pillow/`raqm`/WebP/NumPy/Playwright·Chromium（注：模块存在不保证浏览器可执行文件可用，二进制检测增强已延期）；**无 `raqm` 且无可用浏览器时对阿语 RTL/泰语返回 `fail_closed_refuse`**，防止乱码错排。
+- `probe` 自动拦截 `CMYK`、解码失败、缺像素后端（Fail-Closed 返回 `PIXEL_CHECKS_UNAVAILABLE`）、分辨率不足、边缘灰底超容差、切边截断、主体占比越界与纯白无主体异常，并在显式传入 `--grid`/`--mobile-preview` 时输出 `6px` 拼板图与全量 `375px` 手机端预览。**边界说明**：`plan` 仅验计划草稿结构；真实 ICC 配置文件解析、组合价算术、清单-文件一一对应及人工 `2×` 验字/仿标复核仍须按 §一人工或外部验收，不可仅凭脚本 `pass=true` 替代终审签发。

@@ -24,6 +24,9 @@
   "product_refs": [
     {
       "item_id": "SKU-S2-BLK",
+      "source_file": "refs/SKU-S2-BLK_front.png",
+      "has_brand_text": true,
+      "dense_text": true,
       "color_name": "matte charcoal black",
       "hex_color": "#26282B",
       "min_short_edge_px": 1000,
@@ -81,7 +84,7 @@
           "text": "Double-Wall Vacuum Insulation",
           "claim_evidence": "spec_sheet_p1",
           "safe_margin_pct": 8,
-          "max_width_px": 1600,
+          "max_width_px": 506,
           "auto_wrap": true
         }
       ],
@@ -97,7 +100,7 @@
       "refs": [
         "@shot:IMG01"
       ],
-      "prompt": "Clean overhead tabletop detail photo showing the matte charcoal black 'THERMOGIP S2' bottle next to its open hinged loop cap showing the grey silicone sealing ring on a neutral light grey stone slab, balanced 5400K diffused lighting, crisp contact shadows beneath both parts, open clean negative space on the right half reserved for external callout icons and text, completely blank overlay area.",
+      "prompt": "Clean overhead tabletop detail photo showing the matte charcoal black 'THERMOGIP S2' bottle preserving its crisp printed 'THERMOGIP S2' wordmark and fine base-ring imprint next to its open hinged loop cap showing the grey silicone sealing ring on a neutral light grey stone slab, balanced 5400K diffused lighting, crisp contact shadows beneath both parts, open clean negative space on the right half reserved for external callout icons and text, completely blank overlay area.",
       "text_overlays": [
         {
           "id": "OV02",
@@ -106,13 +109,19 @@
           "text": "Removable Silicone Seal Ring",
           "claim_evidence": "physical_photo_ref",
           "safe_margin_pct": 8,
-          "max_width_px": 1400,
+          "max_width_px": 840,
           "auto_wrap": true
         }
       ],
       "est_cost": 0.05
     }
   ],
+  "anchor_approval": {
+    "anchor_shot_id": "IMG01",
+    "approved": false,
+    "asset_sha256": null,
+    "invalidate_downstream_on_change": true
+  },
   "budget_summary": {
     "image_est": 0.15,
     "total_est": 0.15,
@@ -124,6 +133,11 @@
     "logo_2x_verified": false,
     "srgb_verified": false,
     "no_baked_text_in_base": false,
-    "multi_sku_consistent": false
+    "multi_sku_consistent": false,
+    "third_party_logo_clear": false,
+    "non_occluded_labels": false,
+    "price_arithmetic_verified": false,
+    "safe_bottom_verified": false,
+    "mobile_375_verified": false
   }
 }

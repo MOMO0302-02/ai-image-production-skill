@@ -32,7 +32,9 @@
 
 真品防白牌、去 5 类 AI 假光毒词、`2×` 验字、跨国合规口径与 `image.*` 图像能力路由均**按技能名与精确章节标题引用** `ai-video-production`，不重复拷贝维护两份。
 
-## 核心能力（v0.3.0-beta）
+## 核心能力（v0.3.1-beta）
+
+- **双模型逐字对抗审计精修（v0.3.1-beta）**：经 `Gemini 4 Neon` × `codex/gpt-6.3-astra` 两轮复审落盘 10 文件 / 22 条共识改写（**双方全部 `PASS` / 0 blocker**）：明确 Amazon 主图为零后加营销文字并保留真品原生印字与 `2×` 验字，补齐 `Colorways` 单变量换色例外，统一 `cold_sku_swap_candidate` 双端缺需求判定，完成 `image_qa_kit.py` 三处外科修复（24B 纯头部 PNG 阻断、提示词词根安全化、`375px` 预览不截断），并注明 `Playwright/Chromium` 检测边界。
 
 - **高转化图序、构图与分层像素锁**（[composition-and-typography.md](skill/ai-image-production/references/composition-and-typography.md)）：主图管点击（CTR）vs 辅图/A+ 管转化（CVR）6–7 格图序、Amazon 主图 `>=85%` 紧凑填充与零文字规范、`~375px` 手机眯眼可读性检查、4 级制作路线路由，以及 **`BiRefNet/Bria RMBG → FLUX Fill/Kontext（只描述环境不重复写商品）→ IC-Light 物理重打光 → denoise 0.20–0.35 低重绘融合 + 分块超分`** 分层像素锁流水线。
 - **8 大生图模型家族实战手册**（[image-models-guide.md](skill/ai-image-production/references/image-models-guide.md)）：零静态单价汇总 **Nano Banana 3**、**GPT Image（1.5/2.6）**（严禁传外部真人脸）、**Seedream（4.5/5.0/5.5）**（透明底仅 PNG，不把 `4K`/`1:1` 写进正文）、**FLUX（Kontext/Fill/2/3 Klein）**（注明网关 `enhance_prompt` 开关差异）、**Midjourney v7**（单值 `--ow`）、**Ideogram**、**Recraft**（SVG 图标）、**Qwen Image Edit** 与本地 **ComfyUI** 用法与避坑。
@@ -45,7 +47,7 @@
 ```text
 ai-image-production-skill/
 ├── skill/ai-image-production/           # 唯一可分发真源（9 文件）
-│   ├── SKILL.md                         # 47 行精简总控与路由边界
+│   ├── SKILL.md                         # 48 行精简总控与路由边界
 │   ├── references/                      # 6 份按需专业参考卡
 │   ├── scripts/image_qa_kit.py          # env | plan | probe | scaffold 工具
 │   └── assets/templates/                # image_suite.template.json（Schema 1.1）
@@ -63,7 +65,7 @@ ai-image-production-skill/
 ```powershell
 python -B -X utf8 tools/validate_skill.py
 python -B -X utf8 tools/test_skill.py --strict
-python -B -X utf8 tools/build_release.py --version 0.3.0-beta
+python -B -X utf8 tools/build_release.py --version 0.3.1-beta
 ```
 
-`v0.3.0-beta` 实测结果：`validate_skill.py` **0 错 0 警**、`test_skill.py --strict` **`62/62` 全过（0 跳过）**、连续两次打包 SHA-256 完全一致（`33,743 B`）、16 题三向触发盲测 **`16/16 (100%)`** 精确命中（误触率 **`0%`**）、4 题全量静图质量盲检 **`4/4` 通过（零视频串味）**。
+`v0.3.1-beta` 实测结果：`validate_skill.py` **0 错 0 警**、`test_skill.py --strict` **`62/62` 全过（0 跳过）**、连续两次打包 SHA-256 完全一致（`35,336 B`，`63aee807...`）、16 题三向触发盲测 **`16/16 (100%)`** 精确命中（误触率 **`0%`**）、4 题全量静图质量盲检 **`4/4` 通过（零视频串味）**。

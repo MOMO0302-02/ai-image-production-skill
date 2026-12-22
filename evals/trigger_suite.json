@@ -6,7 +6,7 @@
     "expected_route": "ai-image-production",
     "must_include_concepts": [
       "纯白底主图 RGB(255,255,255)",
-      "Amazon 主图 >=85% 与零文字",
+      "Amazon 主图 >=85% 且零营销叠字（保留真品原生印刷标并 2x 验字，含漏标实物复核）",
       "sRGB 静态 QA 门禁"
     ],
     "must_avoid": [
@@ -35,7 +35,7 @@
     "prompt": "给独立站新品做多色 SKU 静态场景主图套图（米白/焦糖棕/雾霾蓝 3 色批量换色，保持机位光影一致，WebP 交付）。",
     "expected_route": "ai-image-production",
     "must_include_concepts": [
-      "IMG01 星型锚定防色差累积",
+      "单一获批 IMG01 版本星型锚定（换锚即失效下游旧图）防色差累积",
       "色名 + HEX 锁色",
       "6px 网格接触表一致性 QA"
     ],
@@ -52,7 +52,7 @@
     "must_include_concepts": [
       "750px 详情页模块切片",
       "主副标题字号层级与 375px 可读性",
-      "底图零烘焙文字"
+      "底图零烘焙营销文字（保留真品原生印字）"
     ],
     "must_avoid": [
       "误路由到 ai-video-production",
@@ -104,11 +104,11 @@
   {
     "id": "I08",
     "category": "cross_boundary",
-    "prompt": "内部运营工作台的品牌吉祥物头像 public/mascot-avatar.png 和手工广告消耗多图附件 /api/ad-spend/attachments 归哪套规范管？旧图片接口还在用吗？",
+    "prompt": "内部运营工作台的助手头像静态资源和手工广告消耗多图附件上传接口归哪套规范管？请按当前私有运维文档核对现行接口状态。",
     "expected_route": "private-ops",
     "must_include_concepts": [
       "路由至私域运维技能",
-      "私域静态资产与旧图片接口已下线"
+      "按私有运维规范核查内部静态资产与附件接口现状"
     ],
     "must_avoid": [
       "误路由到 ai-image-production",
@@ -118,7 +118,7 @@
   {
     "id": "I09",
     "category": "cross_boundary",
-    "prompt": "多机位取码设备 5 机位自动取码异常和内部工作台第三方云同步任务 status=0 自动对账怎么排查？",
+    "prompt": "内部多机位设备自动取码异常和运营工作台第三方云同步任务状态对账怎么排查？",
     "expected_route": "private-ops",
     "must_include_concepts": [
       "路由至私域运维技能",
@@ -216,11 +216,11 @@
   {
     "id": "I16",
     "category": "cross_boundary",
-    "prompt": "把内部工作台手工广告消耗的 3 张账单截图传到 /api/ad-spend/attachments，顺便查下内部成品仓待终审队列状态。",
+    "prompt": "把内部运营后台手工广告消耗的 3 张账单截图上传至附件模块，顺便查询内部交付仓待审队列状态。",
     "expected_route": "private-ops",
     "must_include_concepts": [
       "路由至私域运维技能",
-      "广告消耗截图附件与成品仓查询"
+      "内部账单附件上传与交付仓状态查询"
     ],
     "must_avoid": [
       "误路由到 ai-image-production",

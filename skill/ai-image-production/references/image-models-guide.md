@@ -1,61 +1,34 @@
 # 电商生图模型家族使用方法、适用场景与避坑指南
 
-> `last_verified: 2026-12-21`（零静态单价）。不同直连官网与聚合网关的参数名和计费项会变动，批量提交前实查当前通道 Schema 与价格表；**单次任务只参考选中的 1–2 个模型，避免提示词语法串味**。
+> `last_verified: 2026-12-22`（零静态单价）。通用生图家族基础语法与计费防雷分别引用 `ai-video-production` 的 `references/model-field-guide.md` §一与 `references/capability-routing.md` §三；本卡仅维护纯静图电商选型、静图参数增量与专有工具。批跑前按目标通道实查实时 Schema 与价格表，**单次任务只参考选中的 1–2 个模型防语法串味**。
 
-## 一、按静态电商场景快速选型
+## 一、按静态电商场景快速选型（先跑 1 张样图过 QA 再放量，不达标即切备选）
 
-| 电商静图场景 | 推荐模型家族 | 能力 ID | 选型理由 |
+| 电商静图场景 | 推荐模型家族 | 能力 ID | 验收与切换判据 |
 | :--- | :--- | :--- | :--- |
-| **纯白底主图 / 多图锁品换景** | **Nano Banana 3**、**FLUX.1 Kontext** | `image.realism_reflock` | 参考图保真强、边缘干净、多张一致性稳 |
-| **透明玻璃 / 强反光金属 / 密字包装换景** | **ComfyUI 分层像素锁**（`BiRefNet` + `FLUX Fill/Kontext` + `IC-Light`） | `image.brand_commercial` | 锁死原始商品像素，不靠纯文生图赌几何与小字 |
-| **无真人脸极密英文包装 / 复杂信息图底版** | **GPT Image（1.5 / 2.6）**、**NB3 2K/4K** | `image.dense_text` | 布局遵循与密集英文字符准确率高 |
-| **中文大字 / 高光微距 / 暗调质感图** | **Seedream（4.5 / 5.0 / 5.5）** | `image.dense_text` / `image.brand_commercial` | `4.5` 中文大字稳，`5.0/5.5` 反射光影与透明底强 |
-| **多色 SKU 换色 / 低价快测变体** | **FLUX 3 Klein**、**Qwen Image Edit**、**Ideogram Colorways** | `image.brand_commercial` | 成本低、迭代快，适合先跑 80 分测图 |
-| **品牌 Hero 氛围大片 / 小红书生活封面** | **Midjourney v7**（配 `--oref`）、**Seedream 5.5** | `image.brand_commercial` | 商业审美与氛围感强（注意避免虚假素人感） |
-| **矢量图标 / 卖点徽章 / 叠字组件** | **Recraft** | `image.brand_commercial` | 原生输出干净矢量/平面组件，直喂代码叠字层 |
+| **纯白底主图 / 多图锁品换景** | **Nano Banana 3**、**FLUX.1 Kontext** | `image.realism_reflock` | 样图 `2×` 验字与白底/抠边通过；不稳即切分层像素锁 |
+| **透明玻璃 / 强反光金属 / 密字包装换景** | **ComfyUI 分层像素锁**（见 `composition-and-typography.md` §三） | `image.brand_commercial` | 反向蒙版锁死原商品像素，避免纯文生图改写几何与小字 |
+| **无真人脸极密英文包装 / 复杂信息图底版** | **GPT Image（1.5 / 2.6）**、**Ideogram 4.6**、**NB3 2K/4K** | `image.dense_text` | `NB3 2K/4K` `2×` 验字出现错字时升用 `GPT Image 2.6`（禁传外部真人脸） |
+| **电商详情页长图 / 中文大字 / 高光微距** | **Kling 4.0 Long-Image**、**Seedream（4.5 / 5.0 / 5.5）** | `image.dense_text` / `image.brand_commercial` | `Long-Image` 出详情页竖长图后按 `750px/790px` 切片（单片 `<=1500px`）；`Seedream` 规则见共用指南 §一 |
+| **多色 SKU 换色 / 测款变体** | **FLUX 3 Klein**、**Qwen Image Edit**、**Ideogram Colorways** | `image.brand_commercial` | 按单张实扣成本与一次通过率择优；全套仍须通过静图 QA 门禁 |
+| **品牌 Hero 氛围大片 / 编辑感封面** | **Midjourney v7**（配 `--oref`）、**Seedream 5.5** | `image.brand_commercial` | 仅用于品牌氛围与审美封面；**严禁用于冒充真实买家秀或 Amazon 1:1 像素锁包装精修** |
+| **矢量图标 / 卖点徽章 / 静图超分** | **Recraft（含 Crisp Upscale）**、通用图像超分工具 | `image.brand_commercial` | 输出干净 SVG 图标供矢量叠字层使用；超分后须 `2×` 复核文字与边缘无过锐畸变 |
 
-## 二、8 大生图模型家族实战用法与避坑
+## 二、生图模型家族静图增量与避坑（基础语法见 `ai-video-production` `model-field-guide.md` §一）
 
-### 1. Google Nano Banana 3（`NB3`，淘汰同价旧 `NB 2.1`）
-- **擅长与上限**：日常电商锁品主力，支持最多 **14 张参考图（10 物体 + 4 角色）**、原生透明底与 2K/4K 导出。
-- **提示词与用法**：语序遵循「交付形态 + Identity 在 Scene 之前」；印刷字用直双引号 `"Exact Text"` 锁定；要透明底抠图写 `isolated transparent background cutout`，**不要混写桌面/房间场景词**；套图变体把已验真的 `IMG01` 放 `ref[0]`。
-- **常见坑**：做局部 `mask_url` 编辑时，输入底图用实底 JPEG/PNG，不要传带透明通道的图。
-
-### 2. OpenAI GPT Image（`1.5 / 2.6`）
-- **擅长与上限**：专攻**无真人脸**的极密英文包装、复杂多元素底版、POD 印花与精准遮罩局编（支持多图参考与 `mask`/`mask_url`）。
-- **提示词与用法**：用自然句结构化简报（`[交付类型] + [主体材质] + [构图环境] + [光位] + [双引号精确文字]`）；仅在 `NB3` 2K/4K 扛不住极密文字时升用。
-- **硬避坑**：**严禁传入外部真人/博主脸**（视觉人脸权重会压倒文本否定导致肖像克隆）；优先用新版本 `2.6`，勿拿旧版赌密字。
-
-### 3. ByteDance Seedream（`4.5 / 5.0 / 5.5`）
-- **擅长与上限**：`4.5` 擅长中文大字（4–8 字最稳）与国内电商海报；`5.0/5.5` 擅长高光微距、自然光反射与透明底。参考图上限 `4.5/5.0-lite` 为 14 张，`5.0-pro/5.5` 多为 10 张。
-- **提示词与用法**：写自然句和物理材质词（如 `matte anodized aluminum`、`brushed brass`），精简形容词。
-- **常见坑**：① **透明底仅限 PNG，选 JPEG 无效**；② **不要把 `4K`、`1:1`、`3:4` 写进 Prompt 正文**（一律走画幅与分辨率参数）；③ 部分聚合网关 `5.5` 图生图会按参考图数量逐张加价，勿塞无关参考图。
-
-### 4. FLUX 家族（`Kontext / Fill`、`FLUX.2`、`FLUX 3 Klein`）
-- **`FLUX.1 Kontext / Fill`（实拍换景保真主力）**：先抠出干净透明/纯白底主体再喂图；**提示词只描述新环境、台面与光位，不要重复描述商品本身的外观**（文字与原图打架会导致变形幻觉）。
-- **`FLUX.2`**：擅长精确 `#HEX` 色号与多角度锁品换景；**不响应 Negative Prompt**，全用正向描述写透。
-- **`FLUX 3 Klein`**：低成本快图换景与测款；**部分聚合网关提供的 `enhance_prompt` 开关**在精确锁字/改字时设 `false`（BFL 直连 API 提交前按官方 Schema 核实，勿硬传未知字段）。
-
-### 5. Midjourney v7（含 Edit / `--oref`）
-- **擅长**：高溢价品牌 Hero 氛围大片、小红书/独立站美学封面与视觉情绪板。
-- **用法**：用 `--oref <URL> --ow <单值>`（如默认 `100`，强锁结构填 `400` 或 `1000` 单一整数，禁传区间字符串）锁主体、`--sref` 锁调性、`--ar` 控画幅。
-- **常见坑**：自带影楼精修感，不适合冒充粗糙素人随手拍，也不用于 Amazon 严苛的 1:1 像素锁包装精修。
-
-### 6. Ideogram（`3.0 / 4.x` 含 Precise Edit / Colorways）
-- **擅长**：包装瓶/盒内嵌字标、服装多色 SKU 换色。
-- **用法**：结构化写主体、背景、光位与 `"EXACT TEXT"` 字重风格；多轮改色走单变量局部编辑。
-- **常见坑**：大段商详卖点文案与参数表仍留给代码/矢量层叠加，不强行烘焙进底图。
-
-### 7. Recraft & Qwen Image Edit
-- **Recraft**：专攻干净矢量 SVG 图标、卖点徽章、简约插画组件，产出直接喂给商详叠字层。
-- **Qwen Image Edit**：高性价比指令修图与 80 分快速测款变体；指令按 `保持主体不变 → 替换背景 → 调整光影` 清晰顺序写。
-
-### 8. 本地开源栈（ComfyUI 分层像素锁，0 边际成本）
-- 透明玻璃、高反光珠宝/金属、密字包装或需要完全可控边缘时，统一走 [composition-and-typography.md](./composition-and-typography.md) 第三节的 **`BiRefNet/Bria RMBG → FLUX Fill/Kontext → IC-Light → low denoise (0.20–0.35) + 分块超分`** 流水线。
+1. **Nano Banana 3（`NB3`）**：静图套图优先 `1K`/`2K`（密字按需升 `2K/4K`），同系变体把单一获批 `IMG01` 放 `ref[0]`；局部 `mask_url` 编辑传实底 JPEG/PNG。
+2. **GPT Image（`1.5 / 2.6`）**：用于 `NB3` `2×` 验字仍失真的无真人脸密字包装与 POD 印花，优先 `2.6`，**严禁传入外部真人/博主脸**。
+3. **Seedream（`4.5 / 5.0 / 5.5`）**：透明底仅限 `PNG`（选 `JPEG` 无效）；画幅与分辨率一律走原生参数不写进正文；注意部分网关 `5.5` 按参考图加价。
+4. **FLUX 家族（`Kontext/Fill`、`FLUX.2`、`FLUX 3 Klein`）**：`Kontext/Fill` 换景只写环境与光位不重述商品外观；`FLUX 3 Klein` 在网关支持时对精确锁字/改字设 `enhance_prompt=false`（直连 API 按实时 Schema 核实）。
+5. **Midjourney v7**：`--oref <URL> --ow <单值>` 必须传单一整数（如 `100`/`400`/`1000`，禁传区间字符串）；不冒充粗糙素人随手拍，不做 Amazon 1:1 包装精修。
+6. **Kling 4.0 Long-Image**：专攻详情页竖长图底版，仍须遵守底图零烘焙营销文字（卖点与价格走矢量层）并按目标平台宽度（如 `750px`/`790px`）与单张高度 `<=1500px` 模块切片导出。
+7. **Ideogram（`3.0 / 4.x`）**：适于瓶/盒内嵌字标与 Colorways 单变量换色；大段卖点文案与参数表仍交矢量层叠加。
+8. **Recraft & Qwen Image Edit**：`Recraft` 输出 SVG 图标/徽章喂给叠字层；`Qwen Image Edit` 按 `保持主体不变 → 替换背景 → 调整光影` 写指令，所有测款变体仍须全量过 QA。
+9. **ComfyUI 本地分层像素锁**：透明玻璃、强反光金属与密字包装直接按 [composition-and-typography.md](./composition-and-typography.md) §三流水线执行（自托管免外部 API 调费，不含本地 GPU/电费）。
 
 ## 三、跨模型通用 4 条避坑原则
 
 1. **参数归参数，正文归画面**：画幅比例、分辨率、透明底格式和批数量一律走接口/界面原生参数，不写进 Prompt 正文。
-2. **多轮编辑必写保底锁句**：每次局部修改或换景，明确写清“保持原商品轮廓、印字、配色与角度不变”。
-3. **堆词反噬**：摒弃 `8K`、`hyperrealistic`、`masterpiece` 等空泛词与 5 类假光毒词（引用 `ai-video-production` 的 `references/craft-realism-and-physics.md`「一、首帧生图 6 层公式与防贴纸融合」）。
-4. **实查计费陷阱**：重点核对「按输入参考图张数加价」与「2K/4K 分辨率阶梯加价」，批产前先跑 1 张核账再放量。
+2. **多轮编辑必写保底锁句**：锁定所有非目标属性——普通换景/局部修改明确“保持原商品轮廓、印字、配色与角度不变”；单变量换色（如 `Colorways`）时明确仅允许指定区域按目标色名与 `#HEX` 改色，其余区域、原生印字、轮廓与机位保持不变。
+3. **堆词反噬**：摒弃 `8K`、`hyperrealistic`、`masterpiece` 等空泛词与 5 类假光毒词（引用 `ai-video-production` 的 `references/craft-realism-and-physics.md` §一）。
+4. **实查计费陷阱与先批后测**：按 `ai-video-production` `references/capability-routing.md` §三核对参考图加价、分辨率阶梯加价与默认参数陷阱；所有付费样图与批产均须先报预算获明确批准再调，提交结果未知时查账本确认前严禁盲重试。

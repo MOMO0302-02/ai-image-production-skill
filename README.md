@@ -32,7 +32,9 @@ A standalone, provider-agnostic skill repository dedicated to **pure static e-co
 
 Shared visual-fidelity rules (anti-white-label washing, 5 banned AI fake-light stems, `2x` logo text check, global compliance tables, and `image.*` capability routing) are **referenced by skill name and exact section title** from `ai-video-production` — never duplicated.
 
-## Core Capabilities (v0.3.0-beta)
+## Core Capabilities (v0.3.1-beta)
+
+- **Dual-Model Word-by-Word Audit (v0.3.1-beta)**: 22 consensus edits across 10 files (`Gemini 4 Neon` × `codex/gpt-6.3-astra`, **both `PASS` / 0 blockers**): Amazon main-image rule clarified to zero *added marketing text* while preserving native print (`2x` check), `Colorways` single-variable recolor exception added, `cold_sku_swap_candidate` unified to dual-platform lack of demand, `image_qa_kit.py` surgical fixes applied (fail-closed 24B PNG, safe prompt stems, full `375px` mobile preview), and `Playwright/Chromium` detection boundary noted.
 
 - **Conversion Gallery & Composition Craft** ([composition-and-typography.md](skill/ai-image-production/references/composition-and-typography.md)): Main-image CTR vs secondary-image CVR 6–7 slide buyer decision sequence, Amazon `>=85%` tight crop & zero-text compliance, `~375px` mobile squint readability, 4-tier route selection, and the **Pixel-Lock Layered Pipeline** (`BiRefNet/Bria RMBG → FLUX Fill/Kontext scene-only prompt → IC-Light relighting → low-denoise 0.20–0.35 composite + tile upscale`).
 - **8 Image Model Families Playbook** ([image-models-guide.md](skill/ai-image-production/references/image-models-guide.md)): Practical usage, prompt syntax, key parameters, and pitfalls for **Nano Banana 3**, **GPT Image (1.5/2.6)** (zero external real faces), **Seedream (4.5/5.0/5.5)** (PNG-only transparency, no `4K`/`1:1` in prompt), **FLUX (Kontext/Fill/2/3 Klein)** (gateway `enhance_prompt` caveat), **Midjourney v7** (single-value `--ow`), **Ideogram**, **Recraft** (SVG icons), **Qwen Image Edit**, and local **ComfyUI** — with zero hardcoded static prices.
@@ -45,7 +47,7 @@ Shared visual-fidelity rules (anti-white-label washing, 5 banned AI fake-light s
 ```text
 ai-image-production-skill/
 ├── skill/ai-image-production/           # Sole distributable package (9 files)
-│   ├── SKILL.md                         # 47-line lean orchestrator & routing boundary
+│   ├── SKILL.md                         # 48-line lean orchestrator & routing boundary
 │   ├── references/                      # 6 on-demand domain playbooks
 │   ├── scripts/image_qa_kit.py          # env | plan | probe | scaffold CLI
 │   └── assets/templates/                # image_suite.template.json (schema 1.1)
@@ -63,7 +65,7 @@ ai-image-production-skill/
 ```powershell
 python -B -X utf8 tools/validate_skill.py
 python -B -X utf8 tools/test_skill.py --strict
-python -B -X utf8 tools/build_release.py --version 0.3.0-beta
+python -B -X utf8 tools/build_release.py --version 0.3.1-beta
 ```
 
-Verified on `v0.3.0-beta`: `validate_skill.py` **0 errors / 0 warnings**, `test_skill.py --strict` **`62/62` passed (0 skipped)**, deterministic double-build SHA-256 identical (`33,743 B`), **16/16 (100%)** blind 3-way trigger accuracy (**0%** false-trigger rate), **4/4** full-skill quality check (**0** video bleed).
+Verified on `v0.3.1-beta`: `validate_skill.py` **0 errors / 0 warnings**, `test_skill.py --strict` **`62/62` passed (0 skipped)**, deterministic double-build SHA-256 identical (`35,336 B`, `63aee807...`), **16/16 (100%)** blind 3-way trigger accuracy (**0%** false-trigger rate), **4/4** full-skill quality check (**0** video bleed).
