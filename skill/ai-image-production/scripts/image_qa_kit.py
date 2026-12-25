@@ -472,7 +472,6 @@ def analyze_image_suite(obj: object, *, label: str = "image_suite.json") -> dict
             if 2 < d < 99:
                 errors.append(f"{label}.shots '{sid}' exceeds max 2-hop star anchor chain (depth={d}).")
 
-        # Multi-SKU-safe anchor checks
         for sid in sorted(shot_refs_map):
             sku_b = shot_sku_map.get(sid)
             if not sku_b:
@@ -1199,7 +1198,6 @@ def probe_single_image(
             left = rgb_arr[:, :bw, :].reshape(-1, 3)
             right = rgb_arr[:, -bw:, :].reshape(-1, 3)
             ring = np.vstack([top, bot, left, right])
-            # Always check composited border pixels, opaque ring, AND any non-zero-alpha raw RGB ring so semi-transparent gray borders cannot bypass WHITE_BG_IMPURE.
             opaque_ring = ring[alpha_mask_ring] if (alpha_mask_ring is not None and np.any(alpha_mask_ring)) else ring
             border_median = [int(v) for v in np.median(opaque_ring, axis=0)]
             comp_median = [int(v) for v in np.median(ring, axis=0)]

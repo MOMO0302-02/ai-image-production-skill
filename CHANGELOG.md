@@ -4,6 +4,19 @@ All notable changes to `ai-image-production-skill` are documented in this file.
 
 > **Public Beta (`v0.x-beta`)**: All releases prior to `1.0.0` use the `v0.x-beta` Beta series (`1.0.0` is reserved for GA).
 
+## [0.3.4-beta] - 2026-12-24
+### English
+- **Empirical Blind-Benchmarked Slimming (`-35.5%` core Markdown)**: Trimmed Class 1/2 code-restating prose across `SKILL.md` and `references/` (`35,085 B -> 22,647 B`, `SKILL.md` `45L / 2,752C`) while preserving full pre-prod benchmark & comment pain-point workflows.
+- **Real Product Source-Link Requirement**: Added explicit requirement in [verticals-and-realism.md](skill/ai-image-production/references/verticals-and-realism.md) for real in-stock physical products with verifiable original e-commerce links (banning AI-fabricated or unlinked products).
+- **Comment Pruning**: Removed `2` non-exempt inline comments from `scripts/image_qa_kit.py` (`2 -> 0`, `-2` lines, AST-identical) and extracted design decision to [docs/ADR_SCRIPTS.md](docs/ADR_SCRIPTS.md).
+- **Verification**: `tools/validate_skill.py` `0 errors`, `tools/test_skill.py --strict` **116/116 passed (0 failed, 0 skipped)**.
+
+### 简体中文
+- **盲测实证瘦身（核心 Markdown `-35.5%`）**：移除 `SKILL.md` 与 `references/` 中复述代码的赘述（`35,085 B → 22,647 B`，`SKILL.md` `45L / 2,752C`），完整保留产前高热对标与评论痛点反哺流程。
+- **真品与原始电商链接硬门禁**：在 [verticals-and-realism.md](skill/ai-image-production/references/verticals-and-realism.md) 明确商品必须为真实在售实物且具可核实的原始电商链接，严禁 AI 虚构无货源商品。
+- **脚本注释清理**：清理 `scripts/image_qa_kit.py` 中 `2` 条非豁免注释（`2 → 0`，`-2` 行，AST 完全一致），关键决策迁至 [docs/ADR_SCRIPTS.md](docs/ADR_SCRIPTS.md)。
+- **验证结果**：`tools/validate_skill.py` **`0 errors`**，`tools/test_skill.py --strict` **`116/116` 全过（0 失败 / 0 跳过）**。
+
 ## [0.3.3-beta] - 2026-12-22
 ### English
 - **Wording Clarifications**:
