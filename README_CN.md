@@ -9,11 +9,11 @@
 </p>
 
 <p align="center">
-  <img alt="Version" src="https://img.shields.io/badge/version-v0.3.0--beta-orange" />
+  <img alt="Version" src="https://img.shields.io/badge/version-v0.3.4--beta-orange" />
   <img alt="Stage" src="https://img.shields.io/badge/stage-Beta-yellow" />
   <img alt="Evals" src="https://img.shields.io/badge/evals-6%20scenarios%20%7C%2030%20%2B%2016%20triggers-brightgreen" />
-  <img alt="SKILL.md" src="https://img.shields.io/badge/SKILL.md-47%20lines-informational" />
-  <img alt="Tests" src="https://img.shields.io/badge/tests-62%2F62%20strict-success" />
+  <img alt="SKILL.md" src="https://img.shields.io/badge/SKILL.md-45%20lines-informational" />
+  <img alt="Tests" src="https://img.shields.io/badge/tests-116%2F116%20strict-success" />
 </p>
 
 ---
@@ -32,7 +32,9 @@
 
 真品防白牌、去 5 类 AI 假光毒词、`2×` 验字、跨国合规口径与 `image.*` 图像能力路由均**按技能名与精确章节标题引用** `ai-video-production`，不重复拷贝维护两份。
 
-## 核心能力（v0.3.3-beta）
+## 核心能力（v0.3.4-beta）
+
+- **盲测瘦身 35.5%、真品源链硬门禁与脚本清注释（v0.3.4-beta）**：精简核心 Markdown（`35,085 B → 22,647 B`，`SKILL.md` `45` 行 / `2,752` 字符），完整保留产前高热对标与评论痛点反哺流程；明确商品须真实在售且具可核实原始电商链接（严禁 AI 虚构无货源商品）；清理 `scripts/image_qa_kit.py` `2` 条非豁免注释（迁至 `docs/ADR_SCRIPTS.md`，**`116/116`** 严格测试全过）。
 
 - **校验器脱敏扩展与 `image_qa_kit.py` 引擎升级（v0.3.2-beta）**：`validate_skill.py` 纳入 `evals/` 脱敏扫描；`image_qa_kit.py` 新增 Playwright 真实二进制检测、多 SKU 星型锚定与 `Decimal` 组合价算术校验、纯 Python ICC sRGB 解析、格式区分白底容差、8 连通域占比防双点绕过、社媒画幅与淘宝 `750/790px` 切片、轮播 `scaffold --force` 及 `plan --verify-delivery` 1:1 对账（**`116/116`** 严格测试全过）。
 
@@ -49,7 +51,7 @@
 ```text
 ai-image-production-skill/
 ├── skill/ai-image-production/           # 唯一可分发真源（9 文件）
-│   ├── SKILL.md                         # 48 行精简总控与路由边界
+│   ├── SKILL.md                         # 45 行精简总控与路由边界
 │   ├── references/                      # 6 份按需专业参考卡
 │   ├── scripts/image_qa_kit.py          # env | plan | probe | scaffold 工具
 │   └── assets/templates/                # image_suite.template.json（Schema 1.1）
@@ -67,7 +69,7 @@ ai-image-production-skill/
 ```powershell
 python -B -X utf8 tools/validate_skill.py
 python -B -X utf8 tools/test_skill.py --strict
-python -B -X utf8 tools/build_release.py --version 0.3.3-beta
+python -B -X utf8 tools/build_release.py --version 0.3.4-beta
 ```
 
-`v0.3.2-beta` 实测结果：`validate_skill.py` **0 错 0 警**、`test_skill.py --strict` **`116/116` 全过（0 跳过）**、连续两次打包 SHA-256 完全一致（`43,980 B`，`0f9755f1...`）、16 题三向触发盲测 **`16/16 (100%)`** 精确命中（误触率 **`0%`**）、4 题全量静图质量盲检 **`4/4` 通过（零视频串味）**。
+`v0.3.4-beta` 实测结果：`validate_skill.py` **0 错**、`test_skill.py --strict` **`116/116` 全过（0 跳过）**、确定性发行包 **`37,699 B`**。

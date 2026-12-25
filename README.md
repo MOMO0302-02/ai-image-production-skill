@@ -9,11 +9,11 @@
 </p>
 
 <p align="center">
-  <img alt="Version" src="https://img.shields.io/badge/version-v0.3.0--beta-orange" />
+  <img alt="Version" src="https://img.shields.io/badge/version-v0.3.4--beta-orange" />
   <img alt="Stage" src="https://img.shields.io/badge/stage-Beta-yellow" />
   <img alt="Evals" src="https://img.shields.io/badge/evals-6%20scenarios%20%7C%2030%20%2B%2016%20triggers-brightgreen" />
-  <img alt="SKILL.md" src="https://img.shields.io/badge/SKILL.md-47%20lines-informational" />
-  <img alt="Tests" src="https://img.shields.io/badge/tests-62%2F62%20strict-success" />
+  <img alt="SKILL.md" src="https://img.shields.io/badge/SKILL.md-45%20lines-informational" />
+  <img alt="Tests" src="https://img.shields.io/badge/tests-116%2F116%20strict-success" />
 </p>
 
 ---
@@ -32,7 +32,9 @@ A standalone, provider-agnostic skill repository dedicated to **pure static e-co
 
 Shared visual-fidelity rules (anti-white-label washing, 5 banned AI fake-light stems, `2x` logo text check, global compliance tables, and `image.*` capability routing) are **referenced by skill name and exact section title** from `ai-video-production` — never duplicated.
 
-## Core Capabilities (v0.3.3-beta)
+## Core Capabilities (v0.3.4-beta)
+
+- **Blind-Slimmed Docs (`-35.5%`), Real Product Source-Link Gate & Clean Scripts (v0.3.4-beta)**: Trimmed core Markdown (`35,085 B -> 22,647 B`, `SKILL.md` `45L / 2,752C`) while preserving full pre-prod benchmark & comment pain-point workflows; added explicit real in-stock physical product & verifiable e-commerce source-link requirement (banning AI-fabricated products); removed `2` non-exempt inline comments from `scripts/image_qa_kit.py` (`docs/ADR_SCRIPTS.md`, **116/116** strict tests passing).
 
 - **Hardened Validator & Upgraded `image_qa_kit.py` Engine (v0.3.2-beta)**: Extended `validate_skill.py` leak scanning to `evals/`; upgraded `image_qa_kit.py` with Playwright Chromium binary detection, multi-SKU star-anchor & `Decimal` bundle-price checks, pure-Python ICC sRGB parser, format-aware white-bg tolerance, connected-component occupancy (blocking 2-dot bypass), social aspect-ratio & Taobao `750/790px` slice checks, carousel-aware `scaffold --force`, and `plan --verify-delivery` 1:1 manifest reconciliation (**116/116** strict tests passing).
 
@@ -49,7 +51,7 @@ Shared visual-fidelity rules (anti-white-label washing, 5 banned AI fake-light s
 ```text
 ai-image-production-skill/
 ├── skill/ai-image-production/           # Sole distributable package (9 files)
-│   ├── SKILL.md                         # 48-line lean orchestrator & routing boundary
+│   ├── SKILL.md                         # 45-line lean orchestrator & routing boundary
 │   ├── references/                      # 6 on-demand domain playbooks
 │   ├── scripts/image_qa_kit.py          # env | plan | probe | scaffold CLI
 │   └── assets/templates/                # image_suite.template.json (schema 1.1)
@@ -67,7 +69,7 @@ ai-image-production-skill/
 ```powershell
 python -B -X utf8 tools/validate_skill.py
 python -B -X utf8 tools/test_skill.py --strict
-python -B -X utf8 tools/build_release.py --version 0.3.3-beta
+python -B -X utf8 tools/build_release.py --version 0.3.4-beta
 ```
 
-Verified on `v0.3.2-beta`: `validate_skill.py` **0 errors / 0 warnings**, `test_skill.py --strict` **`116/116` passed (0 skipped)**, deterministic double-build SHA-256 identical (`43,980 B`, `0f9755f1...`), **16/16 (100%)** blind 3-way trigger accuracy (**0%** false-trigger rate), **4/4** full-skill quality check (**0** video bleed).
+Verified on `v0.3.4-beta`: `validate_skill.py` **0 errors**, `test_skill.py --strict` **`116/116` passed (0 skipped)**, deterministic build package **`37,699 B`**.
